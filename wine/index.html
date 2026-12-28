@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%238b1e3f'/><text x='16' y='22' text-anchor='middle' font-size='16' fill='white'>W</text></svg>">
   <title>마트 3사 15,000원 이하 · 비비노 4.0+ 와인 비교</title>
   <style>
     :root {
@@ -202,32 +203,40 @@
       inset: 0;
       background: rgba(10, 10, 10, 0.92);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
+      overflow: auto;
+      padding: 72px 16px 16px;
       z-index: 20;
     }
 
     .lightbox.open { display: flex; }
 
     .lightbox img {
-      max-width: 100%;
-      max-height: calc(100vh - 88px);
-      width: auto;
+      max-width: min(1100px, 100%);
+      width: min(1100px, 100%);
       height: auto;
       background: #fff;
     }
 
     .lightbox-bar {
-      position: absolute;
+      position: fixed;
       top: 12px;
       right: 12px;
       display: flex;
       gap: 8px;
+      z-index: 21;
     }
 
-    .lightbox .btn {
+    .lightbox .btn:not(.btn-primary) {
       background: #fff;
+      color: var(--ink);
+    }
+
+    .lightbox .btn-primary {
+      background: var(--accent);
+      border-color: #fff;
+      color: #fff;
     }
 
     @media (max-width: 760px) {
@@ -237,6 +246,7 @@
       table { min-width: 0; }
       thead { display: none; }
       table, tbody, tr, td { display: block; width: 100%; }
+      tr[hidden] { display: none !important; }
       tr {
         border: 1px solid var(--line);
         border-radius: 12px;
