@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="서울 마포구·용산구·성동구·강동구 30평대 아파트 매매 가격대 비교. 2026-12-29 기준.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f4e79'/><text x='16' y='22' text-anchor='middle' font-size='15' fill='white'>A</text></svg>">
+  <title>서울 4개구 30평대 아파트 가격대 비교</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --ink: #1a1f26;
+      --muted: #5b6570;
+      --line: #d7dee6;
+      --line-strong: #c3ced8;
+      --accent: #1f4e79;
+      --accent-soft: #e8f0f7;
+      --chip: #eef2f5;
+      --warn: #8a4b08;
+      --warn-bg: #fff4e5;
+      --ok: #1d6b45;
+      --ok-bg: #e5f5ec;
+      --direct: #8b2e3a;
+      --direct-bg: #fdecee;
+      --shadow: 0 10px 28px rgba(26, 31, 38, 0.06);
+      --mapo: #1f6f8b;
+      --yongsan: #8a4d32;
+      --seongdong: #2f6b4f;
+      --gangdong: #3d4f8f;
+      --mapo-soft: #e5f3f7;
+      --yongsan-soft: #f6ece6;
+      --seongdong-soft: #e6f3ec;
+      --gangdong-soft: #e8ebf6;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    body { min-height: 100vh; }
+
+    .wrap {
+      width: min(1280px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 48px;
+    }
+
+    header, section, footer.notes-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    header { padding: 22px 22px 18px; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      line-height: 1.28;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle, .ref-date {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .subtitle { font-weight: 600; }
+
+    .ref-date {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    section, footer.notes-card {
+      margin-top: 14px;
+      padding: 16px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .filter-bar { margin-top: 10px; }
+    .filter-bar section { margin-top: 0; }
+
+    .status-bar {
+      position: sticky;
+      top: 0;
+      z-index: 9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-bar .result-count { margin: 0; }
+    .status-sort { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+    .status-sort select { min-width: 180px; min-height: 36px; }
+
+    .filter-toggle { display: none; }
+
+    .chip[aria-pressed="true"] .count,
+    .preset[aria-pressed="true"] { color: inherit; }
+
+    .chip[aria-pressed="true"] .count { opacity: 0.92; color: #fff; }
+
+    .filter-group { margin-top: 12px; }
+    .filter-group:first-of-type { margin-top: 0; }
+
+    .filter-label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .chips, .row-controls, .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip, .preset, .reset-btn, .detail-btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--chip);
+      color: var(--ink);
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 7px 13px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed="true"],
+    .preset[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .chip .count {
+      display: inline-block;
+      margin-left: 6px;
+      font-weight: 600;
+      opacity: 0.8;
+      font-size: 0.86em;
+    }
+
+    .chip[data-gu="마포구"][aria-pressed="true"] { background: var(--mapo); border-color: var(--mapo); }
+    .chip[data-gu="용산구"][aria-pressed="true"] { background: var(--yongsan); border-color: var(--yongsan); }
+    .chip[data-gu="성동구"][aria-pressed="true"] { background: var(--seongdong); border-color: var(--seongdong); }
+    .chip[data-gu="강동구"][aria-pressed="true"] { background: var(--gangdong); border-color: var(--gangdong); }
+
+    .num-input, select, .search-input {
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .num-input { width: 92px; }
+    .search-input { width: min(100%, 360px); flex: 1 1 220px; }
+    select { min-width: 220px; }
+
+    .reset-btn {
+      background: #fff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .result-count {
+      margin: 12px 0 0;
+      font-weight: 800;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sum-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: #fff;
+      border-top: 4px solid var(--accent);
+    }
+
+    .sum-card[data-gu="마포구"] { border-top-color: var(--mapo); background: linear-gradient(#fff, var(--mapo-soft)); }
+    .sum-card[data-gu="용산구"] { border-top-color: var(--yongsan); background: linear-gradient(#fff, var(--yongsan-soft)); }
+    .sum-card[data-gu="성동구"] { border-top-color: var(--seongdong); background: linear-gradient(#fff, var(--seongdong-soft)); }
+    .sum-card[data-gu="강동구"] { border-top-color: var(--gangdong); background: linear-gradient(#fff, var(--gangdong-soft)); }
+
+    .sum-card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .sum-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .sum-card .big { color: var(--ink); font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; }
+    .sum-card .empty { color: var(--muted); font-weight: 700; }
+
+    .chart { display: grid; gap: 12px; }
+    .chart-row { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; }
+    .chart-name { font-weight: 800; font-size: 0.92rem; }
+    .chart-track {
+      position: relative;
+      height: 28px;
+      background: #eef2f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chart-band {
+      position: absolute;
+      top: 6px;
+      height: 16px;
+      border-radius: 999px;
+      opacity: 0.92;
+    }
+    .chart-median {
+      position: absolute;
+      top: 3px;
+      width: 3px;
+      height: 22px;
+      background: #111;
+      border-radius: 2px;
+    }
+    .chart-meta { grid-column: 2; color: var(--muted); font-size: 0.82rem; margin-top: -4px; }
+    .chart-legend { margin: 10px 0 0; color: var(--muted); font-size: 0.86rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1180px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1c2834;
+      color: #fff;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { background: #243444; }
+    th .sort-ind { opacity: 0.7; font-weight: 600; }
+
+    tbody tr.data-row { cursor: pointer; }
+    tbody tr.data-row:hover { background: #f7fafc; }
+    tbody tr.data-row:nth-child(4n+1) { background: #fbfcfd; }
+
+    .gu-badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .gu-마포구 { background: var(--mapo-soft); color: var(--mapo); }
+    .gu-용산구 { background: var(--yongsan-soft); color: var(--yongsan); }
+    .gu-성동구 { background: var(--seongdong-soft); color: var(--seongdong); }
+    .gu-강동구 { background: var(--gangdong-soft); color: var(--gangdong); }
+
+    .name { font-weight: 800; }
+    .sub { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .price { font-weight: 800; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .badge-direct { background: var(--direct-bg); color: var(--direct); }
+    .badge-record { background: var(--ok-bg); color: var(--ok); }
+    .badge-old { background: var(--warn-bg); color: var(--warn); }
+
+    a.ext {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .detail-row td {
+      background: #f6f8fa;
+      padding: 12px 14px 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+    }
+
+    .detail-grid dt { font-weight: 800; font-size: 0.82rem; color: var(--muted); }
+    .detail-grid dd { margin: 2px 0 0; }
+
+    .cards { display: none; gap: 10px; }
+
+    .apt-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .apt-card header.card-head {
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; margin-top: 8px; font-size: 0.92rem; }
+    .kv dt { color: var(--muted); font-weight: 700; }
+    .kv dd { margin: 0; }
+
+    .empty-state {
+      padding: 22px 8px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .notes { margin: 0; padding-left: 1.15em; }
+    .notes li + li { margin-top: 7px; }
+    .notes h3 { margin: 14px 0 6px; font-size: 0.95rem; }
+
+    @media (max-width: 980px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      html, body { font-size: 15px; }
+      .wrap { width: min(100% - 16px, 1280px); padding-top: 10px; }
+      header, section, footer.notes-card { padding: 13px; border-radius: 12px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .table-scroll { display: none; }
+      .cards { display: grid; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .chart-row { grid-template-columns: 58px 1fr; }
+      select { min-width: 0; width: 100%; }
+      .filter-toggle { display: inline-flex; }
+      .filter-bar.collapsed { display: none; }
+      .detail-grid, .detail-grid dd { font-size: 0.92rem; }
+      .status-bar { padding: 8px 10px; }
+      .status-sort select { min-width: 0; flex: 1; width: auto; }
+      .status-sort { width: 100%; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>서울 4개구 30평대 아파트 가격대 비교</h1>
+      <p class="subtitle">서울 마포구·용산구·성동구·강동구 · 30평대 전용 74~86㎡ · 2001년 이후 준공 · 매매</p>
+      <p class="ref-date">2026-12-29 기준</p>
+    </header>
+
+    <div class="status-bar">
+      <p class="result-count" id="result-count">총 44개 중 44개 단지 표시</p>
+      <div class="row-controls">
+        <label class="status-sort">정렬
+          <select id="sort-top">
+            <option value="ask-asc">매물 최저가 낮은순</option>
+            <option value="ask-desc">매물 최저가 높은순</option>
+            <option value="tx-asc">최근 실거래가 낮은순</option>
+            <option value="tx-desc">최근 실거래가 높은순</option>
+            <option value="year-desc">준공연도 최신순</option>
+            <option value="year-asc">준공연도 오래된순</option>
+            <option value="hh-desc">세대수 많은순</option>
+            <option value="name-asc">단지명순</option>
+          </select>
+        </label>
+        <button type="button" class="chip filter-toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">필터 접기</button>
+        <button type="button" class="reset-btn" id="reset-top">필터 초기화</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filter-panel">
+      <section aria-labelledby="filter-title">
+        <h2 id="filter-title">필터 · 정렬</h2>
+        <div id="filter-body">
+
+        <div class="filter-group">
+          <span class="filter-label">구</span>
+          <div class="chips" id="district-chips" role="group" aria-label="구 선택"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">가격 기준</span>
+          <div class="chips" role="group" aria-label="가격 기준">
+            <button type="button" class="chip" data-basis="ask" aria-pressed="true">매물 최저 호가</button>
+            <button type="button" class="chip" data-basis="tx" aria-pressed="false">최근 실거래가</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">가격대 (억 원)</span>
+          <div class="row-controls">
+            <label>최소 <input class="num-input" id="price-min" type="number" inputmode="decimal" step="0.1" min="0" placeholder="최소"></label>
+            <label>최대 <input class="num-input" id="price-max" type="number" inputmode="decimal" step="0.1" min="0" placeholder="최대"></label>
+          </div>
+          <div class="preset-row" id="price-presets" style="margin-top:8px">
+            <button type="button" class="preset" data-price="all" aria-pressed="true">전체</button>
+            <button type="button" class="preset" data-price="le15" aria-pressed="false">15억 이하</button>
+            <button type="button" class="preset" data-price="15-20" aria-pressed="false">15~20억</button>
+            <button type="button" class="preset" data-price="20-25" aria-pressed="false">20~25억</button>
+            <button type="button" class="preset" data-price="ge25" aria-pressed="false">25억 이상</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">준공연도(연식)</span>
+          <div class="preset-row" id="year-presets">
+            <button type="button" class="preset" data-year="2001" aria-pressed="true">전체(2001~)</button>
+            <button type="button" class="preset" data-year="2016" aria-pressed="false">10년 이내(2016~)</button>
+            <button type="button" class="preset" data-year="2011" aria-pressed="false">15년 이내(2011~)</button>
+            <button type="button" class="preset" data-year="2006" aria-pressed="false">20년 이내(2006~)</button>
+            <label>최소 연도 <input class="num-input" id="year-min" type="number" min="2001" max="2026" step="1" value="2001"></label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">세대수</span>
+          <div class="preset-row" id="hh-presets">
+            <button type="button" class="preset" data-hh="0" aria-pressed="true">전체</button>
+            <button type="button" class="preset" data-hh="500" aria-pressed="false">500세대+</button>
+            <button type="button" class="preset" data-hh="1000" aria-pressed="false">1,000세대+</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">실시간 검색</span>
+          <div class="row-controls">
+            <input class="search-input" id="search" type="search" placeholder="단지명, 동(아현동·고덕동·한남동), 역명/특징" autocomplete="off">
+            <label>정렬
+              <select id="sort">
+                <option value="ask-asc">매물 최저가 낮은순</option>
+                <option value="ask-desc">매물 최저가 높은순</option>
+                <option value="tx-asc">최근 실거래가 낮은순</option>
+                <option value="tx-desc">최근 실거래가 높은순</option>
+                <option value="year-desc">준공연도 최신순</option>
+                <option value="year-asc">준공연도 오래된순</option>
+                <option value="hh-desc">세대수 많은순</option>
+                <option value="name-asc">단지명순</option>
+              </select>
+            </label>
+            <button type="button" class="reset-btn" id="reset" hidden>필터 초기화</button>
+          </div>
+        </div>
+
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title">구별 요약</h2>
+      <div class="summary-grid" id="summary-grid"></div>
+    </section>
+
+    <section aria-labelledby="chart-title">
+      <h2 id="chart-title">구별 가격 범위</h2>
+      <div class="chart" id="range-chart"></div>
+      <p class="chart-legend" id="chart-legend">막대는 현재 가격 기준의 최저~최고, 검은 선은 중앙값입니다.</p>
+    </section>
+
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">단지별 비교</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="gu">구</th>
+              <th class="sortable" data-sort="name-asc">단지명 (동 · 세대수)</th>
+              <th class="sortable" data-sort="year-desc">준공연도 (연차)</th>
+              <th>면적 (전용㎡ / 평형)</th>
+              <th class="sortable" data-sort="ask-asc">매물 호가</th>
+              <th class="sortable" data-sort="tx-asc">최근 실거래가</th>
+              <th>역세권·특징</th>
+              <th>출처</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="cards" id="card-list"></div>
+      <p class="empty-state" id="empty-state" hidden>조건에 맞는 단지가 없습니다. 필터를 조정하거나 초기화해 주세요.</p>
+    </section>
+
+    <footer class="notes-card" aria-labelledby="notes-title">
+      <h2 id="notes-title">데이터 출처와 주의사항</h2>
+      <div id="notes-body"></div>
+    </footer>
+  </div>
+
+  <script type="application/json" id="apt-data">{"title":"서울 마포구·용산구·성동구·강동구 30평대 아파트 매매 단지별 가격대","checked_at":"2026-12-29","criteria":{"지역":["마포구","용산구","성동구","강동구"],"평형":"30평대(공급 30~39평, 전용 74~86㎡ 거래만 집계)","연식":"2001년 이후 준공(준공 후 25년 이내)","거래유형":"매매","가격제한":"없음"},"district_summary":{"마포구":{"단지_수":11,"최근실거래가_범위_억":[14.05,27.8],"최근실거래가_범위_표기":"14억 500만 ~ 27억 8,000만","매물최저호가_범위_억":[13,27.5],"매물최저호가_범위_표기":"13억 ~ 27억 5,000만","최저가_단지":"상암월드컵파크7단지(상암동) 14억 500만","최고가_단지":"마포프레스티지자이(염리동) 27억 8,000만","매물최저호가_확인_단지_수":11},"용산구":{"단지_수":11,"최근실거래가_범위_억":[10.65,25],"최근실거래가_범위_표기":"10억 6,500만 ~ 25억","매물최저호가_범위_억":[11.9,25],"매물최저호가_범위_표기":"11억 9,000만 ~ 25억","최저가_단지":"삼라마이다스빌(문배동) 10억 6,500만","최고가_단지":"한남힐스테이트(한남동) 25억","매물최저호가_확인_단지_수":11},"성동구":{"단지_수":12,"최근실거래가_범위_억":[14.9,46.5],"최근실거래가_범위_표기":"14억 9,000만 ~ 46억 5,000만","매물최저호가_범위_억":[15.15,42.9],"매물최저호가_범위_표기":"15억 1,500만 ~ 42억 9,000만","최저가_단지":"극동미라주(하왕십리동) 14억 9,000만","최고가_단지":"트리마제(성수동1가) 46억 5,000만","매물최저호가_확인_단지_수":12},"강동구":{"단지_수":10,"최근실거래가_범위_억":[8.4,26.36],"최근실거래가_범위_표기":"8억 4,000만 ~ 26억 3,600만","매물최저호가_범위_억":[9.3,24],"매물최저호가_범위_표기":"9억 3,000만 ~ 24억","최저가_단지":"한빛골드빌1차(길동) 8억 4,000만","최고가_단지":"올림픽파크포레온(둔촌동) 26억 3,600만","매물최저호가_확인_단지_수":10}},"notes":{"확인한_플랫폼":["아파트미 apt2.me (국토교통부 실거래 월별 자료 2026.10·11·12, 단지 상세, 매물 호가)","리치고 richgo.ai (구별 30평대 시세 순위, 단지별 매물 최저가·추정 시세)","집품 zippoom.com (성동구·강동구 구별 실거래 목록)","준공연도 교차확인: 집품·디스코·호갱노노 검색 결과(삼라마이다스빌)"],"접근_제약":["네이버부동산은 이번 조사에서 직접 조회하지 않음","KB부동산 단지 페이지는 스크래핑 시 안내 문구만 반환되어 사용하지 않음","집품 마포구·용산구 페이지는 스크래핑 실패"],"필터":"전용 74~86㎡, 준공연도 2001년 이상, 매매. 각 구에서 중저가·중간·고가 단지를 고르게 대표 단지로 선정","호가_주의":"매물 호가 최고가는 아파트미 매물 페이지를 확인한 단지에만 있음. 리치고는 매물 최저가만 제공하므로 나머지는 최고가 '미확인'. 호가는 2026.12.28~29 기준","실거래_주의":"최근 실거래는 2026.10~12 계약분 중 가장 최근 거래(직거래 포함). 직거래가 최근이면 '최근중개거래_직거래제외'에 직전 중개거래를 따로 적음. 신고 지연으로 최근 계약이 아직 반영되지 않았을 수 있음","특징_주의":"역세권 등 특징은 아파트미 단지 의견 또는 리치고 본문에 적힌 내용만 옮김. 확인 못 한 단지는 '미확인'","평형_주의":"트리마제는 공급 37~38평으로 표기되지만 전용 84㎡대라 30평대 범위(전용 74~86㎡)에 포함"},"complexes":[{"gu":"마포구","name":"상암월드컵파크7단지","dong":"상암동","year":2005,"households":733,"area_m2":84.9,"area_text":"84.45~84.9㎡","pyeong":33,"pyeong_text":"32~33평","ask_min":13,"ask_max":null,"ask_min_text":"13억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.24 기준)","ask_url":"https://m.richgo.ai/realty/danji/a7IJnSZ","tx_price":14.05,"tx_text":"14억 500만","tx_date":"2026-11-28","tx_floor":"4층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%95%94%EC%9B%94%EB%93%9C%EC%BB%B5%ED%8C%8C%ED%81%AC7%EB%8B%A8%EC%A7%80","tx_broker_alt":null,"richgo_est":null,"features":"DMC역·수색역과 거리가 있어 마을버스 이용 필요(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%95%94%EC%9B%94%EB%93%9C%EC%BB%B5%ED%8C%8C%ED%81%AC7%EB%8B%A8%EC%A7%80","https://m.richgo.ai/realty/danji/a7IJnSZ"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"상암월드컵파크3단지","dong":"상암동","year":2003,"households":540,"area_m2":84.84,"area_text":"84.84~84.94㎡","pyeong":32,"pyeong_text":"32평","ask_min":14,"ask_max":null,"ask_min_text":"14억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a1zzfhl","tx_price":14.2,"tx_text":"14억 2,000만","tx_date":"2026-11-27","tx_floor":"13층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%95%94%EC%9B%94%EB%93%9C%EC%BB%B5%ED%8C%8C%ED%81%AC3%EB%8B%A8%EC%A7%80","tx_broker_alt":null,"richgo_est":"14억 2,303만","features":"디지털미디어시티역 930m, 난지역 655m. 상암역 신설 시 도보 역세권 예정(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%95%94%EC%9B%94%EB%93%9C%EC%BB%B5%ED%8C%8C%ED%81%AC3%EB%8B%A8%EC%A7%80","https://m.richgo.ai/realty/danji/a1zzfhl"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"상수두산위브","dong":"상수동","year":2004,"households":258,"area_m2":84.79,"area_text":"84.79㎡","pyeong":31,"pyeong_text":"31평","ask_min":15.6,"ask_max":null,"ask_min_text":"15억 6,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a7eIWfc","tx_price":15.8,"tx_text":"15억 8,000만","tx_date":"2026-10-31","tx_floor":"7층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%88%98%EB%91%90%EC%82%B0%EC%9C%84%EB%B8%8C","tx_broker_alt":null,"richgo_est":"16억 9,943만","features":"상수역 220m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EC%83%81%EC%88%98%EB%91%90%EC%82%B0%EC%9C%84%EB%B8%8C","https://m.richgo.ai/realty/danji/a7eIWfc"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"서강해모로","dong":"창전동","year":2007,"households":447,"area_m2":83.871,"area_text":"83.85~83.871㎡","pyeong":31,"pyeong_text":"31평","ask_min":18.5,"ask_max":null,"ask_min_text":"18억 5,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a0HYZvG","tx_price":18.1,"tx_text":"18억 1,000만","tx_date":"2026-12-05","tx_floor":"8층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%ED%95%B4%EB%AA%A8%EB%A1%9C","tx_broker_alt":null,"richgo_est":"18억 8,392만","features":"6호선 광흥창역까지 195m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%ED%95%B4%EB%AA%A8%EB%A1%9C","https://m.richgo.ai/realty/danji/a0HYZvG"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"밤섬경남아너스빌","dong":"신수동","year":2009,"households":313,"area_m2":84.83,"area_text":"84.83㎡","pyeong":31,"pyeong_text":"31평","ask_min":18.4,"ask_max":null,"ask_min_text":"18억 4,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a5BrTVl","tx_price":17.5,"tx_text":"17억 5,000만","tx_date":"2026-10-31","tx_floor":"11층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%B0%A4%EC%84%AC%EA%B2%BD%EB%82%A8%EC%95%84%EB%84%88%EC%8A%A4%EB%B9%8C","tx_broker_alt":null,"richgo_est":"18억 1,689만","features":"광흥창역 434m, 신촌역 901m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%B0%A4%EC%84%AC%EA%B2%BD%EB%82%A8%EC%95%84%EB%84%88%EC%8A%A4%EB%B9%8C","https://m.richgo.ai/realty/danji/a5BrTVl"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"힐스테이트마포더퍼스트","dong":"신수동","year":2026,"households":488,"area_m2":84.98,"area_text":"84.03~84.98㎡","pyeong":36,"pyeong_text":"32~36평","ask_min":20.9,"ask_max":null,"ask_min_text":"20억 9,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 32평(전용 84.07~84.19㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a0bVKXv","tx_price":16.2,"tx_text":"16억 2,000만","tx_date":"2026-12-11","tx_floor":"4층","tx_deal":"직거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%EB%A7%88%ED%8F%AC%EB%8D%94%ED%8D%BC%EC%8A%A4%ED%8A%B8","tx_broker_alt":{"가격_억":18.97,"표기":"18억 9,700만","계약일":"2026-10-21","층":"5층","전용_㎡":84.07,"거래방식":"중개거래"},"richgo_est":"21억 1,498만","features":"광흥창역 338m, 신촌역 770m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%EB%A7%88%ED%8F%AC%EB%8D%94%ED%8D%BC%EC%8A%A4%ED%8A%B8","https://m.richgo.ai/realty/danji/a0bVKXv"],"note":"2026년 12월 신고 거래 중 직거래가 섞여 있음","checked_at":"2026-12-29"},{"gu":"마포구","name":"마포래미안푸르지오","dong":"아현동","year":2014,"households":3885,"area_m2":84.5978,"area_text":"84.3884~84.8919㎡","pyeong":34,"pyeong_text":"33~34평","ask_min":23,"ask_max":28.5,"ask_min_text":"23억","ask_max_text":"28억 5,000만","ask_count":57,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 57건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA0OTE3","tx_price":23.7,"tx_text":"23억 7,000만","tx_date":"2026-11-21","tx_floor":"11층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EB%9E%98%EB%AF%B8%EC%95%88%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A43%EB%8B%A8%EC%A7%80","tx_broker_alt":null,"richgo_est":"24억 4,342만","features":"2호선 아현역·5호선 애오개역 더블역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EB%9E%98%EB%AF%B8%EC%95%88%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A43%EB%8B%A8%EC%A7%80","https://m.richgo.ai/realty/danji/a4tGVUY","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA0OTE3"],"note":"아파트미에서는 1~4단지로 나뉘어 거래가 기록됨. 실거래는 4개 단지 합산","checked_at":"2026-12-29"},{"gu":"마포구","name":"공덕자이","dong":"아현동","year":2015,"households":1164,"area_m2":84.99,"area_text":"84.99㎡","pyeong":34,"pyeong_text":"34평","ask_min":23.5,"ask_max":27,"ask_min_text":"23억 5,000만","ask_max_text":"27억","ask_count":23,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 23건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA2ODYx","tx_price":24.9,"tx_text":"24억 9,000만","tx_date":"2026-10-21","tx_floor":"7층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EA%B3%B5%EB%8D%95%EC%9E%90%EC%9D%B4","tx_broker_alt":null,"richgo_est":"24억 4,240만","features":"5호선 애오개역 초역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EA%B3%B5%EB%8D%95%EC%9E%90%EC%9D%B4","https://m.richgo.ai/realty/danji/a6aDCjB","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA2ODYx"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"마포그랑자이","dong":"대흥동","year":2020,"households":1248,"area_m2":84.99,"area_text":"84.99㎡","pyeong":34,"pyeong_text":"34평","ask_min":24.5,"ask_max":28,"ask_min_text":"24억 5,000만","ask_max_text":"28억","ask_count":20,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 20건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTE0NTQy","tx_price":24.5,"tx_text":"24억 5,000만","tx_date":"2026-12-11","tx_floor":"8층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EA%B7%B8%EB%9E%91%EC%9E%90%EC%9D%B4","tx_broker_alt":null,"richgo_est":"24억 2,968만","features":"2호선 이대역 초역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EA%B7%B8%EB%9E%91%EC%9E%90%EC%9D%B4","https://m.richgo.ai/realty/danji/a3guQVj","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTE0NTQy"],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"마포자이","dong":"염리동","year":2003,"households":534,"area_m2":84.692,"area_text":"84.692㎡","pyeong":32,"pyeong_text":"32평","ask_min":27.5,"ask_max":27.5,"ask_min_text":"27억 5,000만","ask_max_text":"27억 5,000만","ask_count":2,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 2건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MzMxMA==","tx_price":25.9,"tx_text":"25억 9,000만","tx_date":"2026-11-24","tx_floor":"3층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EC%9E%90%EC%9D%B4","tx_broker_alt":null,"richgo_est":"26억 465만","features":"미확인","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%EC%9E%90%EC%9D%B4","https://m.richgo.ai/realty/danji/a9sFiii","https://apt2.me/apt/AptSellPick.jsp?aptCode=MzMxMA=="],"note":null,"checked_at":"2026-12-29"},{"gu":"마포구","name":"마포프레스티지자이","dong":"염리동","year":2021,"households":1694,"area_m2":84.9422,"area_text":"84.9422㎡","pyeong":34,"pyeong_text":"34평","ask_min":27.5,"ask_max":29.9,"ask_min_text":"27억 5,000만","ask_max_text":"29억 9,000만","ask_count":6,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 6건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTIxNjA4","tx_price":27.8,"tx_text":"27억 8,000만","tx_date":"2026-10-12","tx_floor":"11층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%ED%94%84%EB%A0%88%EC%8A%A4%ED%8B%B0%EC%A7%80%EC%9E%90%EC%9D%B4","tx_broker_alt":null,"richgo_est":null,"features":"2호선 이대역 초역세권, 이대역·대흥역 사이 도보 7~8분(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11440&danji_nm=%EB%A7%88%ED%8F%AC%ED%94%84%EB%A0%88%EC%8A%A4%ED%8B%B0%EC%A7%80%EC%9E%90%EC%9D%B4","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTIxNjA4"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"삼라마이다스빌","dong":"문배동","year":2004,"households":95,"area_m2":84.84,"area_text":"84.08~84.98㎡(리치고 32평)","pyeong":32,"pyeong_text":"32평","ask_min":11.9,"ask_max":null,"ask_min_text":"11억 9,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a0xSHtp","tx_price":10.65,"tx_text":"10억 6,500만","tx_date":"2026-01-26","tx_floor":"14층","tx_deal":"미확인","tx_record":null,"tx_source":"리치고","tx_url":"https://m.richgo.ai/realty/danji/a0xSHtp","tx_broker_alt":null,"richgo_est":"10억 9,208만","features":"미확인","url":["https://m.richgo.ai/realty/danji/a0xSHtp"],"note":"주상복합. 최근 실거래가 2026년 1월로 다른 단지보다 오래됨","checked_at":"2026-12-29"},{"gu":"용산구","name":"지오베르크","dong":"문배동","year":2004,"households":72,"area_m2":84.99,"area_text":"84.95~84.99㎡","pyeong":32,"pyeong_text":"32평","ask_min":14.5,"ask_max":null,"ask_min_text":"14억 5,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a8FDXmi","tx_price":13.35,"tx_text":"13억 3,500만","tx_date":"2026-11-13","tx_floor":"6층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%A7%80%EC%98%A4%EB%B2%A0%EB%A5%B4%ED%81%AC","tx_broker_alt":null,"richgo_est":"13억 6,579만","features":"미확인","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%A7%80%EC%98%A4%EB%B2%A0%EB%A5%B4%ED%81%AC","https://m.richgo.ai/realty/danji/a8FDXmi"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"용산이안1차","dong":"문배동","year":2005,"households":266,"area_m2":84.22,"area_text":"84.22㎡","pyeong":31,"pyeong_text":"31평","ask_min":15,"ask_max":null,"ask_min_text":"15억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 31평(전용 84.22~84.72㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a3FSslN","tx_price":15,"tx_text":"15억","tx_date":"2026-11-05","tx_floor":"3층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9D%B4%EC%95%88%EC%9A%A9%EC%82%B01%EC%B0%A8%28102%EB%8F%99%29","tx_broker_alt":null,"richgo_est":"15억 2,354만","features":"미확인","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9D%B4%EC%95%88%EC%9A%A9%EC%82%B01%EC%B0%A8%28102%EB%8F%99%29","https://m.richgo.ai/realty/danji/a3FSslN"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"세방리버하이빌","dong":"신창동","year":2005,"households":176,"area_m2":84.54,"area_text":"84.54㎡","pyeong":32,"pyeong_text":"32평","ask_min":15.25,"ask_max":null,"ask_min_text":"15억 2,500만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a9wZzoc","tx_price":15.1,"tx_text":"15억 1,000만","tx_date":"2026-11-22","tx_floor":"12층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%84%B8%EB%B0%A9%EB%A6%AC%EB%B2%84%ED%95%98%EC%9D%B4%EB%B9%8C","tx_broker_alt":null,"richgo_est":"14억 7,971만","features":"역·버스 정류장 모두 가깝다는 단지 의견(아파트미)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%84%B8%EB%B0%A9%EB%A6%AC%EB%B2%84%ED%95%98%EC%9D%B4%EB%B9%8C","https://m.richgo.ai/realty/danji/a9wZzoc"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"한남동동원베네스트","dong":"한남동","year":2010,"households":129,"area_m2":81.83,"area_text":"81.83㎡","pyeong":30,"pyeong_text":"30평","ask_min":16.4,"ask_max":null,"ask_min_text":"16억 4,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a1cTygK","tx_price":16.7,"tx_text":"16억 7,000만","tx_date":"2026-10-29","tx_floor":"5층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%95%9C%EB%82%A8%EB%8F%99%EB%8F%99%EC%9B%90%EB%B2%A0%EB%84%A4%EC%8A%A4%ED%8A%B8","tx_broker_alt":null,"richgo_est":"17억 344만","features":"초역세권이라는 단지 의견(아파트미, 역 이름 미기재)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%95%9C%EB%82%A8%EB%8F%99%EB%8F%99%EC%9B%90%EB%B2%A0%EB%84%A4%EC%8A%A4%ED%8A%B8","https://m.richgo.ai/realty/danji/a1cTygK"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"리버힐삼성","dong":"산천동","year":2001,"households":1102,"area_m2":84.98,"area_text":"84.98㎡","pyeong":32,"pyeong_text":"32평","ask_min":17.3,"ask_max":null,"ask_min_text":"17억 3,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a9QpelZ","tx_price":17.7,"tx_text":"17억 7,000만","tx_date":"2026-10-23","tx_floor":"12층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EB%A6%AC%EB%B2%84%ED%9E%90%EC%82%BC%EC%84%B1","tx_broker_alt":null,"richgo_est":"17억 6,967만","features":"마포역 660m, 한강 도보 7분. 역세권은 애매하고 언덕이 있다는 의견(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EB%A6%AC%EB%B2%84%ED%9E%90%EC%82%BC%EC%84%B1","https://m.richgo.ai/realty/danji/a9QpelZ"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"용산KCC웰츠타워","dong":"문배동","year":2015,"households":232,"area_m2":84.03,"area_text":"84.03㎡","pyeong":34,"pyeong_text":"34평","ask_min":17.4,"ask_max":null,"ask_min_text":"17억 4,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a5YNJwY","tx_price":18,"tx_text":"18억","tx_date":"2026-12-09","tx_floor":"39층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9A%A9%EC%82%B0KCC%EC%9B%B0%EC%B8%A0%ED%83%80%EC%9B%8C","tx_broker_alt":null,"richgo_est":"16억 5,775만","features":"미확인","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9A%A9%EC%82%B0KCC%EC%9B%B0%EC%B8%A0%ED%83%80%EC%9B%8C","https://m.richgo.ai/realty/danji/a5YNJwY"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"도원삼성래미안","dong":"도원동","year":2001,"households":1458,"area_m2":84.69,"area_text":"84.69㎡","pyeong":32,"pyeong_text":"32평","ask_min":17.9,"ask_max":null,"ask_min_text":"17억 9,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 32평(전용 84.69~84.92㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a4uSyEM","tx_price":18.2,"tx_text":"18억 2,000만","tx_date":"2026-11-26","tx_floor":"9층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%82%BC%EC%84%B1%EB%9E%98%EB%AF%B8%EC%95%88","tx_broker_alt":null,"richgo_est":"18억 4,967만","features":"단지 내 마을버스 운행, 경사로 공덕역·효창공원역 도보 불편하다는 의견(아파트미)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%82%BC%EC%84%B1%EB%9E%98%EB%AF%B8%EC%95%88","https://m.richgo.ai/realty/danji/a4uSyEM"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"효창파크푸르지오","dong":"효창동","year":2010,"households":307,"area_m2":84.45,"area_text":"84.45㎡","pyeong":33,"pyeong_text":"33평","ask_min":21,"ask_max":null,"ask_min_text":"21억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a0sCXKW","tx_price":20.8,"tx_text":"20억 8,000만","tx_date":"2026-10-30","tx_floor":"9층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%9A%A8%EC%B0%BD%ED%8C%8C%ED%81%AC%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4","tx_broker_alt":null,"richgo_est":"21억 6,113만","features":"더블역세권, 효창공원역·공덕역 가까움(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%9A%A8%EC%B0%BD%ED%8C%8C%ED%81%AC%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4","https://m.richgo.ai/realty/danji/a0sCXKW"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"용산e편한세상","dong":"신계동","year":2011,"households":867,"area_m2":84.21,"area_text":"84.21~84.89㎡","pyeong":33,"pyeong_text":"33평","ask_min":22.9,"ask_max":null,"ask_min_text":"22억 9,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a4ywhbN","tx_price":24.9,"tx_text":"24억 9,000만","tx_date":"2026-11-11","tx_floor":"14층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9A%A9%EC%82%B0e%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81","tx_broker_alt":null,"richgo_est":"24억 1,522만","features":"효창공원역 역세권, 용산역·삼각지역 도보 이용 가능, 초품아(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%EC%9A%A9%EC%82%B0e%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81","https://m.richgo.ai/realty/danji/a4ywhbN"],"note":null,"checked_at":"2026-12-29"},{"gu":"용산구","name":"한남힐스테이트","dong":"한남동","year":2003,"households":283,"area_m2":84.757,"area_text":"84.757~84.785㎡","pyeong":33,"pyeong_text":"33평","ask_min":25,"ask_max":null,"ask_min_text":"25억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a3EBqEs","tx_price":25,"tx_text":"25억","tx_date":"2026-11-07","tx_floor":"6층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%95%9C%EB%82%A8%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8","tx_broker_alt":null,"richgo_est":"25억 1,087만","features":"한남역 460m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11170&danji_nm=%ED%95%9C%EB%82%A8%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8","https://m.richgo.ai/realty/danji/a3EBqEs"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"극동미라주","dong":"하왕십리동","year":2001,"households":414,"area_m2":84.33,"area_text":"84.33㎡(리치고 33평)","pyeong":33,"pyeong_text":"33평","ask_min":15.15,"ask_max":null,"ask_min_text":"15억 1,500만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a2NYpNV","tx_price":14.9,"tx_text":"14억 9,000만","tx_date":"2026-09-19","tx_floor":"8층","tx_deal":"미확인","tx_record":null,"tx_source":"리치고","tx_url":"https://m.richgo.ai/realty/danji/a2NYpNV","tx_broker_alt":null,"richgo_est":"14억 5,811만","features":"신금호역 530m, 2·5호선 도보 8~10분이라는 주민 의견(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EA%B7%B9%EB%8F%99%EB%AF%B8%EB%9D%BC%EC%A3%BC","https://m.richgo.ai/realty/danji/a2NYpNV"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"왕십리금호어울림","dong":"마장동","year":2006,"households":367,"area_m2":84.97,"area_text":"84.97㎡","pyeong":32,"pyeong_text":"32평","ask_min":17,"ask_max":null,"ask_min_text":"17억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a1RSgvG","tx_price":17,"tx_text":"17억","tx_date":"2026-10-26","tx_floor":"20층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%99%95%EC%8B%AD%EB%A6%AC%EA%B8%88%ED%98%B8%EC%96%B4%EC%9A%B8%EB%A6%BC","tx_broker_alt":null,"richgo_est":"17억 581만","features":"왕십리역 430m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%99%95%EC%8B%AD%EB%A6%AC%EA%B8%88%ED%98%B8%EC%96%B4%EC%9A%B8%EB%A6%BC","https://m.richgo.ai/realty/danji/a1RSgvG"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"금호동 벽산","dong":"금호동1가","year":2001,"households":1707,"area_m2":84.82,"area_text":"84.82㎡","pyeong":33,"pyeong_text":"33평","ask_min":17,"ask_max":20,"ask_min_text":"17억","ask_max_text":"20억","ask_count":54,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 54건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTI4Ng==","tx_price":18.6,"tx_text":"18억 6,000만","tx_date":"2026-11-05","tx_floor":"15층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EB%B2%BD%EC%82%B0","tx_broker_alt":null,"richgo_est":"17억 7,288만","features":"5호선 행당역 도보 15분 예상, 단지 내 마을버스 운행(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EB%B2%BD%EC%82%B0","https://m.richgo.ai/realty/danji/a7GupeW","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTI4Ng=="],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"서울숲한신더휴","dong":"행당동","year":2003,"households":1410,"area_m2":84.95,"area_text":"84.95㎡","pyeong":32,"pyeong_text":"32평","ask_min":17.3,"ask_max":21,"ask_min_text":"17억 3,000만","ask_max_text":"21억","ask_count":22,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 22건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=Mjk3Nw==","tx_price":19.6,"tx_text":"19억 6,000만","tx_date":"2026-10-29","tx_floor":"21층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%9C%EC%9A%B8%EC%88%B2+%ED%95%9C%EC%8B%A0+%EB%8D%94+%ED%9C%B4","tx_broker_alt":null,"richgo_est":"19억 1,075만","features":"왕십리·응봉 도보권, 2·5호선·수인분당선 이용 가능하나 왕십리역·행당역 도보 어렵다는 의견(아파트미)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%9C%EC%9A%B8%EC%88%B2+%ED%95%9C%EC%8B%A0+%EB%8D%94+%ED%9C%B4","https://m.richgo.ai/realty/danji/a1lbFCs","https://apt2.me/apt/AptSellPick.jsp?aptCode=Mjk3Nw=="],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"성수롯데캐슬파크","dong":"성수동2가","year":2003,"households":604,"area_m2":81.567,"area_text":"81.567㎡","pyeong":31,"pyeong_text":"31평","ask_min":21.4,"ask_max":null,"ask_min_text":"21억 4,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 31평(전용 81.56㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a6MJHAv","tx_price":21.2,"tx_text":"21억 2,000만","tx_date":"2026-12-14","tx_floor":"18층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EB%A1%AF%EB%8D%B0%EC%BA%90%EC%8A%AC%ED%8C%8C%ED%81%AC","tx_broker_alt":null,"richgo_est":"21억 6,032만","features":"2호선 성수역 1번 출구 도보 3분 초역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EB%A1%AF%EB%8D%B0%EC%BA%90%EC%8A%AC%ED%8C%8C%ED%81%AC","https://m.richgo.ai/realty/danji/a6MJHAv"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"센트라스","dong":"하왕십리동","year":2016,"households":2529,"area_m2":84.96,"area_text":"84.96㎡","pyeong":33,"pyeong_text":"33평","ask_min":22,"ask_max":27,"ask_min_text":"22억","ask_max_text":"27억","ask_count":41,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 41건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA5OTEw","tx_price":22.9,"tx_text":"22억 9,000만","tx_date":"2026-11-04","tx_floor":"4층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%BC%ED%8A%B8%EB%9D%BC%EC%8A%A4","tx_broker_alt":null,"richgo_est":"22억 8,515만","features":"2호선 상왕십리역 초역세권, 단지 내 상가와 지하철 연결(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%BC%ED%8A%B8%EB%9D%BC%EC%8A%A4","https://m.richgo.ai/realty/danji/a8vXJcX","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA5OTEw"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"텐즈힐1단지","dong":"하왕십리동","year":2015,"households":1702,"area_m2":84.88,"area_text":"84.88㎡","pyeong":33,"pyeong_text":"33평","ask_min":22,"ask_max":26,"ask_min_text":"22억","ask_max_text":"26억","ask_count":15,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 15건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA3MjQw","tx_price":22.85,"tx_text":"22억 8,500만","tx_date":"2026-12-16","tx_floor":"15층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%ED%85%90%EC%A6%88%ED%9E%90%281%EB%8B%A8%EC%A7%80%29","tx_broker_alt":null,"richgo_est":"22억 4,574만","features":"2호선 가까움(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%ED%85%90%EC%A6%88%ED%9E%90%281%EB%8B%A8%EC%A7%80%29","https://m.richgo.ai/realty/danji/a6UdWjW","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA3MjQw"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"e편한세상금호파크힐스","dong":"금호동1가","year":2019,"households":1193,"area_m2":84.957,"area_text":"84.957㎡","pyeong":35,"pyeong_text":"35평","ask_min":20.8,"ask_max":26.5,"ask_min_text":"20억 8,000만","ask_max_text":"26억 5,000만","ask_count":30,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 30건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEwOTM2","tx_price":23.35,"tx_text":"23억 3,500만","tx_date":"2026-10-24","tx_floor":"3층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%9D%B4%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81%EA%B8%88%ED%98%B8%ED%8C%8C%ED%81%AC%ED%9E%90%EC%8A%A4","tx_broker_alt":null,"richgo_est":"23억 7,841만","features":"5호선 신금호역 초역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%9D%B4%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81%EA%B8%88%ED%98%B8%ED%8C%8C%ED%81%AC%ED%9E%90%EC%8A%A4","https://m.richgo.ai/realty/danji/a8qmOXu","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEwOTM2"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"옥수 풍림아이원","dong":"옥수동","year":2004,"households":269,"area_m2":84.767,"area_text":"84.767㎡","pyeong":32,"pyeong_text":"32평","ask_min":24.7,"ask_max":null,"ask_min_text":"24억 7,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a9HbuiJ","tx_price":23,"tx_text":"23억","tx_date":"2026-11-12","tx_floor":"5층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%ED%92%8D%EB%A6%BC%EC%95%84%EC%9D%B4%EC%9B%90","tx_broker_alt":null,"richgo_est":"23억 8,584만","features":"옥수역 도보 5분 이내 역세권, 한강뷰 가능(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%ED%92%8D%EB%A6%BC%EC%95%84%EC%9D%B4%EC%9B%90","https://m.richgo.ai/realty/danji/a9HbuiJ"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"서울숲리버뷰자이","dong":"행당동","year":2018,"households":1034,"area_m2":84.96,"area_text":"84.9~84.96㎡","pyeong":33,"pyeong_text":"33평","ask_min":23.45,"ask_max":30,"ask_min_text":"23억 4,500만","ask_max_text":"30억","ask_count":26,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 26건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTExMjU4","tx_price":25.2,"tx_text":"25억 2,000만","tx_date":"2026-11-21","tx_floor":"17층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%9C%EC%9A%B8%EC%88%B2%EB%A6%AC%EB%B2%84%EB%B7%B0%EC%9E%90%EC%9D%B4","tx_broker_alt":null,"richgo_est":"26억 1,975만","features":"왕십리역 도보 9분(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%84%9C%EC%9A%B8%EC%88%B2%EB%A6%AC%EB%B2%84%EB%B7%B0%EC%9E%90%EC%9D%B4","https://m.richgo.ai/realty/danji/a5JRLet","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTExMjU4"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"e편한세상옥수파크힐스","dong":"옥수동","year":2016,"households":1976,"area_m2":84.51,"area_text":"84.3~84.51㎡","pyeong":32,"pyeong_text":"32~33평","ask_min":23.95,"ask_max":30,"ask_min_text":"23억 9,500만","ask_max_text":"30억","ask_count":22,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 22건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEwOTM4","tx_price":26.45,"tx_text":"26억 4,500만","tx_date":"2026-10-30","tx_floor":"4층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%98%A5%EC%88%98%ED%8C%8C%ED%81%AC%ED%9E%90%EC%8A%A4101%EB%8F%99%7E116%EB%8F%99","tx_broker_alt":null,"richgo_est":null,"features":"3호선 금호역 초역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%EC%98%A5%EC%88%98%ED%8C%8C%ED%81%AC%ED%9E%90%EC%8A%A4101%EB%8F%99%7E116%EB%8F%99","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEwOTM4"],"note":null,"checked_at":"2026-12-29"},{"gu":"성동구","name":"트리마제","dong":"성수동1가","year":2017,"households":688,"area_m2":84.81,"area_text":"84.81㎡(리치고 37평)","pyeong":37,"pyeong_text":"37평","ask_min":42.9,"ask_max":null,"ask_min_text":"42억 9,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 37평(전용 84.81㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a8glaVw","tx_price":46.5,"tx_text":"46억 5,000만","tx_date":"2026-07-13","tx_floor":"22층","tx_deal":"미확인","tx_record":null,"tx_source":"리치고","tx_url":"https://m.richgo.ai/realty/danji/a8glaVw","tx_broker_alt":null,"richgo_est":"47억 7,029만","features":"수인분당선 서울숲역 역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11200&danji_nm=%ED%8A%B8%EB%A6%AC%EB%A7%88%EC%A0%9C","https://m.richgo.ai/realty/danji/a8glaVw"],"note":"리치고 38평(전용 84.54~84.82㎡)은 2026.02.11 63억(47층) 거래, 최저 호가 46억 9,000만. 같은 전용 84㎡대라도 타입별 가격 차가 큼","checked_at":"2026-12-29"},{"gu":"강동구","name":"한빛골드빌1차","dong":"길동","year":2001,"households":317,"area_m2":84.77,"area_text":"84.77㎡","pyeong":34,"pyeong_text":"34평","ask_min":9.3,"ask_max":null,"ask_min_text":"9억 3,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고(단지명 '길동 한빛', 317세대·2001.10 입주) 34평(전용 84.77㎡) 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a2GXyip","tx_price":8.4,"tx_text":"8억 4,000만","tx_date":"2026-12-08","tx_floor":"5층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%ED%95%9C%EB%B9%9B%EA%B3%A8%EB%93%9C%EB%B9%8C1%EC%B0%A8","tx_broker_alt":null,"richgo_est":"8억 3,978만","features":"강동역 422m(리치고)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%ED%95%9C%EB%B9%9B%EA%B3%A8%EB%93%9C%EB%B9%8C1%EC%B0%A8","https://m.richgo.ai/realty/danji/a2GXyip"],"note":"리치고에서는 '길동 한빛'으로 표기(317세대, 2001.10 입주). 34평 전용 84.77㎡ 최근 실거래 8억 4,000만(2026.12.08)이 아파트미 기록과 일치","checked_at":"2026-12-29"},{"gu":"강동구","name":"천호e편한세상","dong":"천호동","year":2005,"households":150,"area_m2":84.95,"area_text":"84.95㎡","pyeong":32,"pyeong_text":"32평","ask_min":12.5,"ask_max":null,"ask_min_text":"12억 5,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a1yqKHi","tx_price":13.1,"tx_text":"13억 1,000만","tx_date":"2026-11-01","tx_floor":"11층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EC%B2%9C%ED%98%B8e-%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81","tx_broker_alt":null,"richgo_est":"13억 5,116만","features":"천호역 5·8호선 더블역세권, 5분 거리(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EC%B2%9C%ED%98%B8e-%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81","https://m.richgo.ai/realty/danji/a1yqKHi"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"고덕리엔파크3단지","dong":"상일동","year":2011,"households":2283,"area_m2":84.87,"area_text":"84.83~84.87㎡","pyeong":33,"pyeong_text":"33~34평","ask_min":14.1,"ask_max":null,"ask_min_text":"14억 1,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a4EFKkh","tx_price":14.1,"tx_text":"14억 1,000만","tx_date":"2026-12-10","tx_floor":"9층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EB%A6%AC%EC%97%94%ED%8C%8C%ED%81%AC3%EB%8B%A8%EC%A7%80","tx_broker_alt":null,"richgo_est":"14억 2,999만","features":"강일역까지 약 500m(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EB%A6%AC%EC%97%94%ED%8C%8C%ED%81%AC3%EB%8B%A8%EC%A7%80","https://m.richgo.ai/realty/danji/a4EFKkh"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"둔촌푸르지오","dong":"둔촌동","year":2010,"households":800,"area_m2":84.92,"area_text":"84.92㎡","pyeong":34,"pyeong_text":"34평","ask_min":16.8,"ask_max":null,"ask_min_text":"16억 8,000만","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 33평 최저 호가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a5ZwlGM","tx_price":17.1,"tx_text":"17억 1,000만","tx_date":"2026-11-10","tx_floor":"18층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%91%94%EC%B4%8C%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4","tx_broker_alt":null,"richgo_est":"17억 310만","features":"9호선 중앙보훈병원역 도보 5~10분, 8호선 길동역·9호선 중앙보훈병원역 600m(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%91%94%EC%B4%8C%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4","https://m.richgo.ai/realty/danji/a5ZwlGM"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"프라이어팰리스","dong":"암사동","year":2007,"households":1622,"area_m2":84.975,"area_text":"84.975~84.988㎡","pyeong":33,"pyeong_text":"33평","ask_min":17,"ask_max":null,"ask_min_text":"17억","ask_max_text":"미확인","ask_count":null,"ask_source":"리치고 매물 최저가(2026.12.28 기준)","ask_url":"https://m.richgo.ai/realty/danji/a6ijBvA","tx_price":17.5,"tx_text":"17억 5,000만","tx_date":"2026-12-11","tx_floor":"8층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%ED%94%84%EB%9D%BC%EC%9D%B4%EC%96%B4%ED%8C%B0%EB%A6%AC%EC%8A%A4","tx_broker_alt":null,"richgo_est":"17억 6,752만","features":"5호선 명일역 도보 9분 내외, 명일역 방향 경사 있음(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%ED%94%84%EB%9D%BC%EC%9D%B4%EC%96%B4%ED%8C%B0%EB%A6%AC%EC%8A%A4","https://m.richgo.ai/realty/danji/a6ijBvA"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"강동롯데캐슬퍼스트","dong":"암사동","year":2008,"households":3226,"area_m2":84.81,"area_text":"84.81㎡","pyeong":34,"pyeong_text":"34평","ask_min":19,"ask_max":21,"ask_min_text":"19억","ask_max_text":"21억","ask_count":19,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 19건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MjI1NzA=","tx_price":19.75,"tx_text":"19억 7,500만","tx_date":"2026-11-05","tx_floor":"7층","tx_deal":"중개거래","tx_record":true,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%A1%AF%EB%8D%B0%EC%BA%90%EC%8A%AC%ED%8D%BC%EC%8A%A4%ED%8A%B8","tx_broker_alt":null,"richgo_est":"19억 998만","features":"8호선 암사역사공원역·5호선 명일역 더블역세권(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%A1%AF%EB%8D%B0%EC%BA%90%EC%8A%AC%ED%8D%BC%EC%8A%A4%ED%8A%B8","https://m.richgo.ai/realty/danji/a6wuILc","https://apt2.me/apt/AptSellPick.jsp?aptCode=MjI1NzA="],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"고덕래미안힐스테이트","dong":"고덕동","year":2016,"households":3658,"area_m2":84.88,"area_text":"84.88~84.94㎡","pyeong":34,"pyeong_text":"34평","ask_min":19,"ask_max":29,"ask_min_text":"19억","ask_max_text":"29억","ask_count":64,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 64건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA4MTg3","tx_price":21,"tx_text":"21억","tx_date":"2026-11-28","tx_floor":"24층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%9E%98%EB%AF%B8%EC%95%88%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%EA%B3%A0%EB%8D%95","tx_broker_alt":null,"richgo_est":"21억 6,498만","features":"역세권이나 동에 따라 고덕역까지 거리 편차 큼(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EB%9E%98%EB%AF%B8%EC%95%88%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%EA%B3%A0%EB%8D%95","https://m.richgo.ai/realty/danji/a6IDeve","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTA4MTg3"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"고덕아르테온","dong":"상일동","year":2020,"households":4066,"area_m2":84.97,"area_text":"84.93~84.97㎡","pyeong":34,"pyeong_text":"34평","ask_min":21,"ask_max":27,"ask_min_text":"21억","ask_max_text":"27억","ask_count":101,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 101건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTE5MzQx","tx_price":21.9,"tx_text":"21억 9,000만","tx_date":"2026-12-05","tx_floor":"13층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EC%95%84%EB%A5%B4%ED%85%8C%EC%98%A8","tx_broker_alt":null,"richgo_est":"22억 9,775만","features":"5호선 상일동역 초역세권, 도보 약 2~3분(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EC%95%84%EB%A5%B4%ED%85%8C%EC%98%A8","https://m.richgo.ai/realty/danji/a4kjqpg","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTE5MzQx"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"고덕그라시움","dong":"고덕동","year":2019,"households":4932,"area_m2":84.046,"area_text":"84.046~84.244㎡","pyeong":34,"pyeong_text":"34평","ask_min":23,"ask_max":29,"ask_min_text":"23억","ask_max_text":"29억","ask_count":60,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 60건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEzOTA3","tx_price":24.95,"tx_text":"24억 9,500만","tx_date":"2026-12-12","tx_floor":"13층","tx_deal":"중개거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EA%B7%B8%EB%9D%BC%EC%8B%9C%EC%9B%80","tx_broker_alt":null,"richgo_est":"25억 1,163만","features":"5호선 상일동역 초역세권, 2028년 9호선 고덕역 개통 예정(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EA%B3%A0%EB%8D%95%EA%B7%B8%EB%9D%BC%EC%8B%9C%EC%9B%80","https://m.richgo.ai/realty/danji/a9ylRld","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTEzOTA3"],"note":null,"checked_at":"2026-12-29"},{"gu":"강동구","name":"올림픽파크포레온","dong":"둔촌동","year":2024,"households":12032,"area_m2":84.99,"area_text":"84.99㎡","pyeong":34,"pyeong_text":"34평","ask_min":24,"ask_max":33,"ask_min_text":"24억","ask_max_text":"33억","ask_count":207,"ask_source":"아파트미 매물 호가(국민평형 84㎡, 2026.12.29 기준, 매물 207건)","ask_url":"https://apt2.me/apt/AptSellPick.jsp?aptCode=MTU1ODE3","tx_price":26.36,"tx_text":"26억 3,600만","tx_date":"2026-11-25","tx_floor":"33층","tx_deal":"직거래","tx_record":false,"tx_source":"아파트미(국토부 실거래)","tx_url":"https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EC%98%AC%EB%A6%BC%ED%94%BD%ED%8C%8C%ED%81%AC%ED%8F%AC%EB%A0%88%EC%98%A8","tx_broker_alt":{"가격_억":28.9,"표기":"28억 9,000만","계약일":"2026-11-19","층":"6층","전용_㎡":84.99,"거래방식":"중개거래"},"richgo_est":"27억 161만","features":"5호선 둔촌동역·9호선 둔촌오륜역 더블역세권, 지하 연결(아파트미 단지 의견)","url":["https://apt2.me/apt/AptReal.jsp?area=11740&danji_nm=%EC%98%AC%EB%A6%BC%ED%94%BD%ED%8C%8C%ED%81%AC%ED%8F%AC%EB%A0%88%EC%98%A8","https://m.richgo.ai/realty/danji/a2kgiJu","https://apt2.me/apt/AptSellPick.jsp?aptCode=MTU1ODE3"],"note":null,"checked_at":"2026-12-29"}]}</script>
+  <script>
+    (function () {
+      var DATA = JSON.parse(document.getElementById("apt-data").textContent);
+      var COMPLEXES = DATA.complexes;
+      var DISTRICTS = ["마포구", "용산구", "성동구", "강동구"];
+      var REF_YEAR = 2026;
+      var TOTAL = COMPLEXES.length;
+
+      var state = {
+        districts: DISTRICTS.slice(),
+        basis: "ask",
+        priceMin: null,
+        priceMax: null,
+        pricePreset: "all",
+        yearMin: 2001,
+        householdsMin: 0,
+        query: "",
+        sort: "ask-asc",
+        openId: null
+      };
+
+      function esc(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function safeUrl(url) {
+        if (!url) return "";
+        try {
+          var parsed = new URL(url, "https://viktorange-cloud.github.io/");
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+        } catch (err) {}
+        return "";
+      }
+
+      function formatEok(n) {
+        if (n == null || isNaN(n)) return "—";
+        var sign = n < 0 ? "-" : "";
+        var abs = Math.abs(n);
+        var eok = Math.floor(abs + 1e-9);
+        var man = Math.round((abs - eok) * 10000);
+        if (man === 10000) { eok += 1; man = 0; }
+        if (man === 0) return sign + eok + "억";
+        return sign + eok + "억 " + man.toLocaleString("ko-KR") + "만";
+      }
+
+      function priceOf(item) {
+        return state.basis === "tx" ? item.tx_price : item.ask_min;
+      }
+
+      function ageText(year) {
+        var age = REF_YEAR - year;
+        if (age <= 0) return year + "년 (신축)";
+        return year + "년 (" + age + "년차)";
+      }
+
+      function median(values) {
+        if (!values.length) return null;
+        var arr = values.slice().sort(function (a, b) { return a - b; });
+        var mid = Math.floor(arr.length / 2);
+        if (arr.length % 2) return arr[mid];
+        return (arr[mid - 1] + arr[mid]) / 2;
+      }
+
+      function matchesQuery(item, q) {
+        if (!q) return true;
+        var hay = [item.name, item.dong, item.gu, item.features, item.note, item.ask_source, item.tx_source]
+          .join(" ")
+          .toLowerCase();
+        return hay.indexOf(q) !== -1;
+      }
+
+      function passesNonDistrict(item) {
+        if (item.year < state.yearMin) return false;
+        if (item.households < state.householdsMin) return false;
+        var p = priceOf(item);
+        if (state.priceMin != null && p < state.priceMin) return false;
+        if (state.priceMax != null && p > state.priceMax) return false;
+        if (!matchesQuery(item, state.query)) return false;
+        return true;
+      }
+
+      function filteredItems() {
+        return COMPLEXES.filter(function (item) {
+          return state.districts.indexOf(item.gu) !== -1 && passesNonDistrict(item);
+        });
+      }
+
+      function sortItems(items) {
+        var key = state.sort;
+        var copy = items.slice();
+        copy.sort(function (a, b) {
+          var av, bv;
+          if (key === "ask-asc" || key === "ask-desc") { av = a.ask_min; bv = b.ask_min; }
+          else if (key === "tx-asc" || key === "tx-desc") { av = a.tx_price; bv = b.tx_price; }
+          else if (key === "year-desc" || key === "year-asc") { av = a.year; bv = b.year; }
+          else if (key === "hh-desc") { av = a.households; bv = b.households; }
+          else if (key === "gu") {
+            var d = DISTRICTS.indexOf(a.gu) - DISTRICTS.indexOf(b.gu);
+            if (d) return d;
+            return a.name.localeCompare(b.name, "ko");
+          } else {
+            return a.name.localeCompare(b.name, "ko");
+          }
+          if (av === bv) return a.name.localeCompare(b.name, "ko");
+          if (key.slice(-3) === "asc") return av - bv;
+          return bv - av;
+        });
+        return copy;
+      }
+
+      function rangeOf(items, field) {
+        if (!items.length) return null;
+        var vals = items.map(function (item) { return item[field]; });
+        return { min: Math.min.apply(null, vals), max: Math.max.apply(null, vals), median: median(vals) };
+      }
+
+      function linkList(urls) {
+        return (urls || []).map(function (url, idx) {
+          var href = safeUrl(url);
+          if (!href) return "";
+          var label = href.indexOf("apt2.me") !== -1 ? "아파트미" : (href.indexOf("richgo") !== -1 ? "리치고" : "출처 " + (idx + 1));
+          return '<a class="ext" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
+        }).filter(Boolean).join(" · ");
+      }
+
+      function txBadges(item) {
+        var html = "";
+        if (item.tx_deal === "직거래") html += '<span class="badge badge-direct">직거래</span>';
+        if (item.tx_record === true) html += '<span class="badge badge-record">신고가</span>';
+        if (item.tx_date < "2026-10-01") html += '<span class="badge badge-old">10~12월 외</span>';
+        return html;
+      }
+
+      function txAltText(item) {
+        if (!item.tx_broker_alt) return "";
+        var alt = item.tx_broker_alt;
+        return "직전 중개거래 " + alt.표기 + " · " + alt.계약일 + " · " + alt.층 + " · 전용 " + alt["전용_㎡"] + "㎡";
+      }
+
+      function askRangeText(item) {
+        if (item.ask_max == null) return item.ask_min_text + " ~ 최고 미확인";
+        if (item.ask_min === item.ask_max) return item.ask_min_text;
+        return item.ask_min_text + " ~ " + item.ask_max_text;
+      }
+
+      function detailHtml(item) {
+        var alt = item.tx_broker_alt
+          ? esc(item.tx_broker_alt.표기 + " · " + item.tx_broker_alt.계약일 + " · " + item.tx_broker_alt.층 + " · 전용 " + item.tx_broker_alt["전용_㎡"] + "㎡ · " + item.tx_broker_alt.거래방식)
+          : "해당 없음";
+        return (
+          '<dl class="detail-grid">' +
+            "<div><dt>비고</dt><dd>" + esc(item.note || "없음") + "</dd></div>" +
+            "<div><dt>리치고 추정시세</dt><dd>" + esc(item.richgo_est || "미확인") + "</dd></div>" +
+            "<div><dt>매물 출처</dt><dd>" + esc(item.ask_source) + (safeUrl(item.ask_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.ask_url)) + '" target="_blank" rel="noopener noreferrer">매물 페이지</a>' : "") + "</dd></div>" +
+            "<div><dt>실거래 출처</dt><dd>" + esc(item.tx_source) + (safeUrl(item.tx_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.tx_url)) + '" target="_blank" rel="noopener noreferrer">실거래 페이지</a>' : "") + "</dd></div>" +
+            "<div><dt>직전 중개거래</dt><dd>" + alt + "</dd></div>" +
+            "<div><dt>확인일</dt><dd>" + esc(item.checked_at) + "</dd></div>" +
+          "</dl>"
+        );
+      }
+
+      function itemId(item) {
+        return item.gu + "|" + item.name;
+      }
+
+      function renderChips() {
+        var box = document.getElementById("district-chips");
+        var allOn = state.districts.length === DISTRICTS.length;
+        var html = '<button type="button" class="chip" data-gu="전체" aria-pressed="' + allOn + '">전체<span class="count">' +
+          COMPLEXES.filter(passesNonDistrict).length + "/" + TOTAL + "</span></button>";
+        DISTRICTS.forEach(function (gu) {
+          var total = COMPLEXES.filter(function (item) { return item.gu === gu; }).length;
+          var filtered = COMPLEXES.filter(function (item) { return item.gu === gu && passesNonDistrict(item); }).length;
+          var on = state.districts.indexOf(gu) !== -1;
+          html += '<button type="button" class="chip" data-gu="' + gu + '" aria-pressed="' + on + '">' + gu +
+            '<span class="count">' + filtered + "/" + total + "</span></button>";
+        });
+        box.innerHTML = html;
+      }
+
+      function renderSummary(items) {
+        var grid = document.getElementById("summary-grid");
+        grid.innerHTML = DISTRICTS.map(function (gu) {
+          var subset = items.filter(function (item) { return item.gu === gu; });
+          if (!subset.length) {
+            return '<article class="sum-card" data-gu="' + gu + '"><h3>' + gu + '</h3><p class="empty">현재 필터에 해당하는 단지 없음</p></article>';
+          }
+          var ask = rangeOf(subset, "ask_min");
+          var tx = rangeOf(subset, "tx_price");
+          var med = median(subset.map(priceOf));
+          return '<article class="sum-card" data-gu="' + gu + '">' +
+            "<h3>" + gu + "</h3>" +
+            '<p class="big">' + subset.length + "개 단지</p>" +
+            "<p>매물 최저 호가 " + formatEok(ask.min) + " ~ " + formatEok(ask.max) + "</p>" +
+            "<p>최근 실거래가 " + formatEok(tx.min) + " ~ " + formatEok(tx.max) + "</p>" +
+            "<p>중앙값(" + (state.basis === "tx" ? "실거래" : "호가") + ") " + formatEok(med) + "</p>" +
+          "</article>";
+        }).join("");
+      }
+
+      function renderChart(items) {
+        var chart = document.getElementById("range-chart");
+        var prices = items.map(priceOf);
+        var globalMin = prices.length ? Math.min.apply(null, prices) : 0;
+        var globalMax = prices.length ? Math.max.apply(null, prices) : 1;
+        if (globalMax === globalMin) globalMax = globalMin + 1;
+        var span = globalMax - globalMin;
+        chart.innerHTML = DISTRICTS.map(function (gu) {
+          var subset = items.filter(function (item) { return item.gu === gu; });
+          if (!subset.length) {
+            return '<div class="chart-row"><div class="chart-name">' + gu + '</div><div class="chart-track"></div><div class="chart-meta">표시할 단지 없음</div></div>';
+          }
+          var vals = subset.map(priceOf);
+          var min = Math.min.apply(null, vals);
+          var max = Math.max.apply(null, vals);
+          var med = median(vals);
+          var left = ((min - globalMin) / span) * 100;
+          var width = Math.max(((max - min) / span) * 100, 1.6);
+          var medLeft = ((med - globalMin) / span) * 100;
+          var color = gu === "마포구" ? "var(--mapo)" : gu === "용산구" ? "var(--yongsan)" : gu === "성동구" ? "var(--seongdong)" : "var(--gangdong)";
+          return '<div class="chart-row">' +
+            '<div class="chart-name">' + gu + "</div>" +
+            '<div class="chart-track">' +
+              '<div class="chart-band" style="left:' + left + "%;width:" + width + "%;background:" + color + '"></div>' +
+              '<div class="chart-median" style="left:calc(' + medLeft + '% - 1px)"></div>' +
+            "</div>" +
+            '<div class="chart-meta">' + formatEok(min) + " ~ " + formatEok(max) + " · 중앙값 " + formatEok(med) + " · " + subset.length + "개</div>" +
+          "</div>";
+        }).join("");
+        document.getElementById("chart-legend").textContent =
+          "현재 가격 기준: " + (state.basis === "tx" ? "최근 실거래가" : "매물 최저 호가") +
+          ". 막대는 구별 최저~최고, 검은 선은 중앙값입니다.";
+      }
+
+      function renderTable(items) {
+        var body = document.getElementById("table-body");
+        var cards = document.getElementById("card-list");
+        var empty = document.getElementById("empty-state");
+        empty.hidden = items.length !== 0;
+        if (!items.length) {
+          body.innerHTML = "";
+          cards.innerHTML = "";
+          return;
+        }
+        body.innerHTML = items.map(function (item) {
+          var id = itemId(item);
+          var open = state.openId === id;
+          var alt = txAltText(item);
+          var row = '<tr class="data-row" data-id="' + esc(id) + '">' +
+            '<td><span class="gu-badge gu-' + item.gu + '">' + esc(item.gu) + "</span></td>" +
+            '<td><span class="name">' + esc(item.name) + '</span><span class="sub">' + esc(item.dong) + " · " + item.households.toLocaleString("ko-KR") + "세대</span></td>" +
+            "<td>" + esc(ageText(item.year)) + "</td>" +
+            "<td>" + esc(item.area_text) + '<span class="sub">' + esc(item.pyeong_text) + "</span></td>" +
+            '<td><span class="price">' + esc(askRangeText(item)) + '</span><span class="sub">' + esc(item.ask_source) + "</span></td>" +
+            '<td><span class="price">' + esc(item.tx_text) + "</span>" + txBadges(item) +
+              '<span class="sub">' + esc(item.tx_date) + " · " + esc(item.tx_floor) + " · " + esc(item.tx_deal) + "</span>" +
+              (alt ? '<span class="sub" title="' + esc(alt) + '">' + esc(alt) + "</span>" : "") +
+            "</td>" +
+            "<td>" + esc(item.features) + "</td>" +
+            "<td>" + linkList(item.url) + '<div><button type="button" class="detail-btn" data-id="' + esc(id) + '">' + (open ? "접기" : "상세") + "</button></div></td>" +
+          "</tr>";
+          if (open) {
+            row += '<tr class="detail-row"><td colspan="8">' + detailHtml(item) + "</td></tr>";
+          }
+          return row;
+        }).join("");
+
+        cards.innerHTML = items.map(function (item) {
+          var id = itemId(item);
+          var open = state.openId === id;
+          var alt = txAltText(item);
+          return '<article class="apt-card" data-id="' + esc(id) + '">' +
+            '<header class="card-head"><div><span class="gu-badge gu-' + item.gu + '">' + esc(item.gu) + '</span> <span class="name">' + esc(item.name) + '</span><span class="sub">' + esc(item.dong) + " · " + item.households.toLocaleString("ko-KR") + "세대</span></div>" +
+            '<button type="button" class="detail-btn" data-id="' + esc(id) + '">' + (open ? "접기" : "상세") + "</button></header>" +
+            '<dl class="kv">' +
+              "<dt>준공</dt><dd>" + esc(ageText(item.year)) + "</dd>" +
+              "<dt>면적</dt><dd>" + esc(item.area_text) + " / " + esc(item.pyeong_text) + "</dd>" +
+              "<dt>매물 호가</dt><dd>" + esc(askRangeText(item)) + '<span class="sub">' + esc(item.ask_source) + "</span></dd>" +
+              "<dt>실거래</dt><dd>" + esc(item.tx_text) + txBadges(item) + '<span class="sub">' + esc(item.tx_date) + " · " + esc(item.tx_floor) + " · " + esc(item.tx_deal) + "</span>" + (alt ? '<span class="sub">' + esc(alt) + "</span>" : "") + "</dd>" +
+              "<dt>특징</dt><dd>" + esc(item.features) + "</dd>" +
+              "<dt>출처</dt><dd>" + linkList(item.url) + "</dd>" +
+            "</dl>" +
+            (open ? '<div style="margin-top:10px">' + detailHtml(item) + "</div>" : "") +
+          "</article>";
+        }).join("");
+      }
+
+      function renderNotes() {
+        var notes = DATA.notes;
+        var unknownMax = COMPLEXES.filter(function (item) { return item.ask_max == null; }).map(function (item) { return item.name; });
+        var directs = COMPLEXES.filter(function (item) { return item.tx_deal === "직거래"; });
+        var stale = COMPLEXES.filter(function (item) { return item.tx_date < "2026-10-01"; });
+        var html = "";
+        html += "<h3>확인한 플랫폼</h3><ul class=\"notes\">" + notes.확인한_플랫폼.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+        html += "<h3>접근 제약</h3><ul class=\"notes\">" + notes.접근_제약.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+        html += "<h3>조사 기준</h3><ul class=\"notes\">";
+        html += "<li>확인일: " + esc(DATA.checked_at) + "</li>";
+        html += "<li>" + esc(notes.필터) + "</li>";
+        html += "<li>" + esc(notes.호가_주의) + "</li>";
+        html += "<li>" + esc(notes.실거래_주의) + "</li>";
+        html += "<li>" + esc(notes.특징_주의) + "</li>";
+        html += "<li>" + esc(notes.평형_주의) + "</li>";
+        html += "</ul>";
+        html += "<h3>주요 주의</h3><ul class=\"notes\">";
+        html += "<li>최고 호가 미확인 단지 " + unknownMax.length + "곳: " + esc(unknownMax.join(", ")) + "</li>";
+        html += "<li>직거래 2건: " + directs.map(function (item) {
+          return esc(item.name + " " + item.tx_text + " (" + item.tx_date + ", " + item.tx_floor + "). 직전 중개거래 " + item.tx_broker_alt.표기 + " (" + item.tx_broker_alt.계약일 + ", " + item.tx_broker_alt.층 + ")");
+        }).join(" / ") + "</li>";
+        html += "<li>10~12월 거래 부재 3건: " + stale.map(function (item) {
+          return esc(item.name + " " + item.tx_text + " (" + item.tx_date + ")");
+        }).join(", ") + "</li>";
+        html += "<li>트리마제 타입별 가격차: " + esc(COMPLEXES.filter(function (item) { return item.name === "트리마제"; })[0].note) + "</li>";
+        html += "</ul>";
+        document.getElementById("notes-body").innerHTML = html;
+      }
+
+      function syncControls() {
+        document.querySelectorAll("[data-basis]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-basis") === state.basis ? "true" : "false");
+        });
+        document.querySelectorAll("#price-presets .preset").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-price") === state.pricePreset ? "true" : "false");
+        });
+        document.querySelectorAll("#year-presets .preset").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", Number(btn.getAttribute("data-year")) === state.yearMin ? "true" : "false");
+        });
+        document.querySelectorAll("#hh-presets .preset").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", Number(btn.getAttribute("data-hh")) === state.householdsMin ? "true" : "false");
+        });
+        document.getElementById("price-min").value = state.priceMin == null ? "" : state.priceMin;
+        document.getElementById("price-max").value = state.priceMax == null ? "" : state.priceMax;
+        document.getElementById("year-min").value = state.yearMin;
+        if (document.activeElement !== document.getElementById("search")) {
+          document.getElementById("search").value = state.query;
+        }
+        document.getElementById("sort").value = state.sort;
+        document.getElementById("sort-top").value = state.sort;
+      }
+
+      function render() {
+        var items = sortItems(filteredItems());
+        document.getElementById("result-count").textContent = "총 " + TOTAL + "개 중 " + items.length + "개 단지 표시";
+        renderChips();
+        renderSummary(items);
+        renderChart(items);
+        renderTable(items);
+        syncControls();
+      }
+
+      function parseNum(value) {
+        if (value === "" || value == null) return null;
+        var n = Number(value);
+        return isNaN(n) ? null : n;
+      }
+
+      function applyPricePreset(preset) {
+        state.pricePreset = preset;
+        if (preset === "all") { state.priceMin = null; state.priceMax = null; }
+        else if (preset === "le15") { state.priceMin = null; state.priceMax = 15; }
+        else if (preset === "15-20") { state.priceMin = 15; state.priceMax = 20; }
+        else if (preset === "20-25") { state.priceMin = 20; state.priceMax = 25; }
+        else if (preset === "ge25") { state.priceMin = 25; state.priceMax = null; }
+      }
+
+      function resetAll() {
+        state.districts = DISTRICTS.slice();
+        state.basis = "ask";
+        state.priceMin = null;
+        state.priceMax = null;
+        state.pricePreset = "all";
+        state.yearMin = 2001;
+        state.householdsMin = 0;
+        state.query = "";
+        state.sort = "ask-asc";
+        state.openId = null;
+        render();
+      }
+
+      document.getElementById("district-chips").addEventListener("click", function (event) {
+        var btn = event.target.closest(".chip");
+        if (!btn) return;
+        var gu = btn.getAttribute("data-gu");
+        if (gu === "전체") {
+          state.districts = DISTRICTS.slice();
+        } else if (state.districts.length === DISTRICTS.length) {
+          state.districts = [gu];
+        } else {
+          var idx = state.districts.indexOf(gu);
+          if (idx === -1) state.districts.push(gu);
+          else state.districts.splice(idx, 1);
+          if (!state.districts.length) state.districts = DISTRICTS.slice();
+        }
+        render();
+      });
+
+      document.querySelectorAll("[data-basis]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.basis = btn.getAttribute("data-basis");
+          render();
+        });
+      });
+
+      document.getElementById("price-presets").addEventListener("click", function (event) {
+        var btn = event.target.closest(".preset");
+        if (!btn) return;
+        applyPricePreset(btn.getAttribute("data-price"));
+        render();
+      });
+
+      function onPriceInput() {
+        state.priceMin = parseNum(document.getElementById("price-min").value);
+        state.priceMax = parseNum(document.getElementById("price-max").value);
+        state.pricePreset = "";
+        render();
+      }
+      document.getElementById("price-min").addEventListener("input", onPriceInput);
+      document.getElementById("price-max").addEventListener("input", onPriceInput);
+
+      document.getElementById("year-presets").addEventListener("click", function (event) {
+        var btn = event.target.closest(".preset");
+        if (!btn) return;
+        state.yearMin = Number(btn.getAttribute("data-year"));
+        render();
+      });
+      document.getElementById("year-min").addEventListener("input", function () {
+        var n = parseNum(this.value);
+        state.yearMin = n == null ? 2001 : n;
+        render();
+      });
+
+      document.getElementById("hh-presets").addEventListener("click", function (event) {
+        var btn = event.target.closest(".preset");
+        if (!btn) return;
+        state.householdsMin = Number(btn.getAttribute("data-hh"));
+        render();
+      });
+
+      document.getElementById("search").addEventListener("input", function () {
+        state.query = this.value.trim().toLowerCase();
+        render();
+      });
+
+      function onSortChange() {
+        state.sort = this.value;
+        render();
+      }
+      document.getElementById("sort").addEventListener("change", onSortChange);
+      document.getElementById("sort-top").addEventListener("change", onSortChange);
+
+      document.querySelector("thead").addEventListener("click", function (event) {
+        var th = event.target.closest("th.sortable");
+        if (!th) return;
+        var next = th.getAttribute("data-sort");
+        if (next === "ask-asc" && state.sort === "ask-asc") next = "ask-desc";
+        else if (next === "tx-asc" && state.sort === "tx-asc") next = "tx-desc";
+        else if (next === "year-desc" && state.sort === "year-desc") next = "year-asc";
+        else if (next === "name-asc" && state.sort === "name-asc") next = "hh-desc";
+        state.sort = next;
+        render();
+      });
+
+      document.getElementById("reset").addEventListener("click", resetAll);
+      document.getElementById("reset-top").addEventListener("click", resetAll);
+
+      var filterPanel = document.getElementById("filter-panel");
+      var filterToggle = document.getElementById("filter-toggle");
+      function setFilterCollapsed(collapsed) {
+        filterPanel.classList.toggle("collapsed", collapsed);
+        filterToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        filterToggle.textContent = collapsed ? "필터 펼치기" : "필터 접기";
+      }
+      if (window.matchMedia("(max-width: 760px)").matches) setFilterCollapsed(true);
+      filterToggle.addEventListener("click", function () {
+        setFilterCollapsed(!filterPanel.classList.contains("collapsed"));
+      });
+
+      function toggleOpen(id) {
+        state.openId = state.openId === id ? null : id;
+        render();
+      }
+
+      document.getElementById("table-body").addEventListener("click", function (event) {
+        if (event.target.closest("a")) return;
+        var btn = event.target.closest(".detail-btn");
+        var row = event.target.closest("[data-id]");
+        var id = btn ? btn.getAttribute("data-id") : (row ? row.getAttribute("data-id") : null);
+        if (id) toggleOpen(id);
+      });
+
+      document.getElementById("card-list").addEventListener("click", function (event) {
+        if (event.target.closest("a")) return;
+        var btn = event.target.closest(".detail-btn");
+        var card = event.target.closest("[data-id]");
+        var id = btn ? btn.getAttribute("data-id") : (card && event.target.closest(".card-head") ? card.getAttribute("data-id") : null);
+        if (id) toggleOpen(id);
+      });
+
+      renderNotes();
+      render();
+    })();
+  </script>
+</body>
+</html>
