@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%238b1e3f'/><text x='16' y='22' text-anchor='middle' font-size='16' fill='white'>W</text></svg>">
+  <title>마트 3사 15,000원 이하 · 비비노 4.0+ 와인 비교</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --ink: #141414;
+      --muted: #3d3d3d;
+      --line: #d8d2c6;
+      --accent: #8b1e3f;
+      --accent-ink: #ffffff;
+      --chip: #ece7dc;
+      --red: #9b2335;
+      --white: #1f6b4a;
+      --emart: #c45c12;
+      --traders: #1d4e89;
+      --shadow: 0 8px 24px rgba(20, 20, 20, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0 40px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    section {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .chart-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn, .filter-btn {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      min-height: 48px;
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .chart-frame {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafafa;
+      cursor: zoom-in;
+    }
+
+    .chart-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .count {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1c1c1c;
+      color: #fff;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) { background: #faf8f4; }
+
+    .store, .kind {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .store-emart { background: #fde8d4; color: var(--emart); }
+    .store-traders { background: #dce8f7; color: var(--traders); }
+    .kind-red { background: #f8dce1; color: var(--red); }
+    .kind-white { background: #d9efe4; color: var(--white); }
+
+    .name-ko { font-weight: 800; }
+    .name-en { display: block; color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+    .price { font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .score { font-weight: 800; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    .notes {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .notes li + li { margin-top: 8px; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: auto;
+      padding: 72px 16px 16px;
+      z-index: 20;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(1100px, 100%);
+      width: min(1100px, 100%);
+      height: auto;
+      background: #fff;
+    }
+
+    .lightbox-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 21;
+    }
+
+    .lightbox .btn:not(.btn-primary) {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .lightbox .btn-primary {
+      background: var(--accent);
+      border-color: #fff;
+      color: #fff;
+    }
+
+    @media (max-width: 760px) {
+      html, body { font-size: 16px; }
+      .wrap { width: min(100% - 20px, 1280px); padding-top: 12px; }
+      header, section { padding: 14px; border-radius: 12px; }
+      table { min-width: 0; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tr[hidden] { display: none !important; }
+      tr {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 8px 10px 4px;
+        background: #fff !important;
+      }
+      td {
+        border: 0;
+        padding: 6px 2px;
+      }
+      td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>마트 3사 15,000원 이하 · 비비노 4.0+ 와인 비교</h1>
+      <p class="subtitle">2026.12.28 기준 · GitHub Pages 공개 샘플 (로그인 없이 바로 열림)</p>
+    </header>
+
+    <section aria-labelledby="chart-title">
+      <h2 id="chart-title">한눈에 비교 차트</h2>
+      <div class="chart-actions">
+        <button type="button" class="btn btn-primary" id="open-lightbox">크게 보기</button>
+        <a class="btn" href="mart_wine_40_table.png" target="_blank" rel="noopener">새 탭에서 원본 보기</a>
+      </div>
+      <button type="button" class="chart-frame" id="chart-thumb" aria-label="비교 차트 크게 보기">
+        <img src="mart_wine_40_table.png" width="2240" height="3040" alt="마트 3사 15,000원 이하 비비노 4.0+ 와인 9종 비교 차트">
+      </button>
+    </section>
+
+    <section aria-labelledby="filter-title">
+      <h2 id="filter-title">필터</h2>
+      <div class="filters" role="group" aria-label="와인 필터">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="filter-btn" data-filter="emart" aria-pressed="false">이마트</button>
+        <button type="button" class="filter-btn" data-filter="traders" aria-pressed="false">트레이더스</button>
+        <button type="button" class="filter-btn" data-filter="red" aria-pressed="false">레드</button>
+        <button type="button" class="filter-btn" data-filter="white" aria-pressed="false">화이트</button>
+      </div>
+      <p class="count" id="visible-count">표시 중: 9종</p>
+    </section>
+
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">와인 목록</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>판매처</th>
+              <th>구분</th>
+              <th>와인명</th>
+              <th>원산지 · 품종</th>
+              <th>비비노 평점</th>
+              <th>할인가</th>
+              <th>맛 · 특징</th>
+            </tr>
+          </thead>
+          <tbody id="wine-body">
+            <tr data-store="emart" data-color="red">
+              <td data-label="판매처"><span class="store store-emart">이마트</span></td>
+              <td data-label="구분"><span class="kind kind-red">레드</span></td>
+              <td data-label="와인명"><span class="name-ko">도피오 파소 프리미티보</span><span class="name-en">Doppio Passo Primitivo</span></td>
+              <td data-label="원산지 · 품종">이탈리아 풀리아 / 프리미티보</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (94,869명)</span></td>
+              <td data-label="할인가"><span class="price">11,900원</span><span class="muted"> (~12/31)</span></td>
+              <td data-label="맛 · 특징">부드러운 풀바디, 잘 익은 베리</td>
+            </tr>
+            <tr data-store="emart" data-color="red">
+              <td data-label="판매처"><span class="store store-emart">이마트</span></td>
+              <td data-label="구분"><span class="kind kind-red">레드</span></td>
+              <td data-label="와인명"><span class="name-ko">떼라 린다 쉬라</span><span class="name-en">Terra Linda Syrah</span></td>
+              <td data-label="원산지 · 품종">칠레 / 쉬라</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (9,972명)</span></td>
+              <td data-label="할인가"><span class="price">11,880원</span><span class="muted"> (~1/6)</span></td>
+              <td data-label="맛 · 특징">미디엄~풀바디, 과실미·스파이시</td>
+            </tr>
+            <tr data-store="emart" data-color="red">
+              <td data-label="판매처"><span class="store store-emart">이마트</span></td>
+              <td data-label="구분"><span class="kind kind-red">레드</span></td>
+              <td data-label="와인명"><span class="name-ko">피치니 프리미티보 디 만두리아</span><span class="name-en">Piccini Primitivo di Manduria</span></td>
+              <td data-label="원산지 · 품종">이탈리아 풀리아 / 프리미티보</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (1,239명)</span></td>
+              <td data-label="할인가"><span class="price">14,800원</span></td>
+              <td data-label="맛 · 특징">진한 과실향, 부드러운 탄닌</td>
+            </tr>
+            <tr data-store="emart" data-color="white">
+              <td data-label="판매처"><span class="store store-emart">이마트</span></td>
+              <td data-label="구분"><span class="kind kind-white">화이트(스위트)</span></td>
+              <td data-label="와인명"><span class="name-ko">OH01 리슬링 세미 스위트</span><span class="name-en">OH01 Riesling Semi Sweet</span></td>
+              <td data-label="원산지 · 품종">독일 / 리슬링</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (2,858명)</span></td>
+              <td data-label="할인가"><span class="price">9,900원</span></td>
+              <td data-label="맛 · 특징">가볍고 상큼한 세미 스위트</td>
+            </tr>
+            <tr data-store="traders" data-color="red">
+              <td data-label="판매처"><span class="store store-traders">트레이더스</span></td>
+              <td data-label="구분"><span class="kind kind-red">레드</span></td>
+              <td data-label="와인명"><span class="name-ko">리오 린도 시라</span><span class="name-en">Rio Lindo 시라 / Rio Lindo Syrah</span></td>
+              <td data-label="원산지 · 품종">스페인 / 시라</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (4,714명)</span></td>
+              <td data-label="할인가"><span class="price">10,980원</span><span class="muted"> (~1/3)</span></td>
+              <td data-label="맛 · 특징">깔끔한 데일리 레드</td>
+            </tr>
+            <tr data-store="traders" data-color="red">
+              <td data-label="판매처"><span class="store store-traders">트레이더스</span></td>
+              <td data-label="구분"><span class="kind kind-red">레드</span></td>
+              <td data-label="와인명"><span class="name-ko">이발지 로쏘 / 빠씨토 로쏘</span><span class="name-en">I Balzi Rosso / Passito Rosso</span></td>
+              <td data-label="원산지 · 품종">이탈리아 / 레드 블렌드</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (187명)</span></td>
+              <td data-label="할인가"><span class="price">14,990원</span><span class="muted"> (~2/3)</span></td>
+              <td data-label="맛 · 특징">농축된 과실미, 부드러운 피니시</td>
+            </tr>
+            <tr data-store="traders" data-color="white">
+              <td data-label="판매처"><span class="store store-traders">트레이더스</span></td>
+              <td data-label="구분"><span class="kind kind-white">화이트</span></td>
+              <td data-label="와인명"><span class="name-ko">리오 린도 샤르도네</span><span class="name-en">Rio Lindo Chardonnay</span></td>
+              <td data-label="원산지 · 품종">스페인 / 샤르도네</td>
+              <td data-label="비비노 평점"><span class="score">4.1</span><span class="muted"> (3,207명)</span></td>
+              <td data-label="할인가"><span class="price">10,980원</span><span class="muted"> (~1/3)</span></td>
+              <td data-label="맛 · 특징">산뜻하고 부담 없는 데일리 화이트</td>
+            </tr>
+            <tr data-store="traders" data-color="white">
+              <td data-label="판매처"><span class="store store-traders">트레이더스</span></td>
+              <td data-label="구분"><span class="kind kind-white">화이트</span></td>
+              <td data-label="와인명"><span class="name-ko">트레져 드라이 밸리 소비뇽 블랑</span><span class="name-en">Treasure Dry Valley Sauvignon Blanc</span></td>
+              <td data-label="원산지 · 품종">뉴질랜드 말보로 / 소비뇽 블랑</td>
+              <td data-label="비비노 평점"><span class="score">4.1</span><span class="muted"> (173명)</span></td>
+              <td data-label="할인가"><span class="price">14,980원</span><span class="muted"> (~1/3)</span></td>
+              <td data-label="맛 · 특징">상큼한 시트러스·열대과일</td>
+            </tr>
+            <tr data-store="traders" data-color="white">
+              <td data-label="판매처"><span class="store store-traders">트레이더스</span></td>
+              <td data-label="구분"><span class="kind kind-white">화이트(스위트)</span></td>
+              <td data-label="와인명"><span class="name-ko">칸티 모스카토 다스티</span><span class="name-en">Canti Moscato d'Asti</span></td>
+              <td data-label="원산지 · 품종">이탈리아 피에몬테 / 모스카토</td>
+              <td data-label="비비노 평점"><span class="score">4.0</span><span class="muted"> (3,755명)</span></td>
+              <td data-label="할인가"><span class="price">9,980원</span></td>
+              <td data-label="맛 · 특징">달콤한 약발포 스파클링</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">참고</h2>
+      <ul class="notes">
+        <li>코스트코 안내: 2026.12.28 기준 15,000원 이하 비비노 4.0+ 진행 중인 행사 상품 없음 (카사리토 모스카토 12/27 종료, 꽁떼 디 깜삐아노 11/29 종료).</li>
+        <li>지점별 재고와 행사 가격은 상이할 수 있음.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="비교 차트 원본">
+    <div class="lightbox-bar">
+      <a class="btn" href="mart_wine_40_table.png" target="_blank" rel="noopener">새 탭</a>
+      <button type="button" class="btn btn-primary" id="close-lightbox">닫기</button>
+    </div>
+    <img src="mart_wine_40_table.png" alt="마트 3사 와인 비교 차트 원본">
+  </div>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll(".filter-btn");
+      var rows = document.querySelectorAll("#wine-body tr");
+      var countEl = document.getElementById("visible-count");
+      var lightbox = document.getElementById("lightbox");
+
+      function applyFilter(filter) {
+        var visible = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          var show = filter === "all"
+            || (filter === "emart" && row.getAttribute("data-store") === "emart")
+            || (filter === "traders" && row.getAttribute("data-store") === "traders")
+            || (filter === "red" && row.getAttribute("data-color") === "red")
+            || (filter === "white" && row.getAttribute("data-color") === "white");
+          row.hidden = !show;
+          if (show) visible += 1;
+        }
+        countEl.textContent = "표시 중: " + visible + "종";
+        for (var j = 0; j < buttons.length; j++) {
+          var pressed = buttons[j].getAttribute("data-filter") === filter;
+          buttons[j].setAttribute("aria-pressed", pressed ? "true" : "false");
+        }
+      }
+
+      for (var k = 0; k < buttons.length; k++) {
+        buttons[k].addEventListener("click", function () {
+          applyFilter(this.getAttribute("data-filter"));
+        });
+      }
+
+      function openLightbox() {
+        lightbox.classList.add("open");
+        document.getElementById("close-lightbox").focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+      }
+
+      document.getElementById("open-lightbox").addEventListener("click", openLightbox);
+      document.getElementById("chart-thumb").addEventListener("click", openLightbox);
+      document.getElementById("close-lightbox").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeLightbox();
+      });
+    })();
+  </script>
+</body>
+</html>
