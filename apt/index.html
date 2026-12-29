@@ -261,7 +261,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1180px;
+      min-width: 1320px;
     }
 
     th, td {
@@ -283,6 +283,18 @@
 
     td:last-child, th:last-child { min-width: 92px; }
     td:last-child .ext { white-space: nowrap; }
+
+    .vs-high {
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.92em;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .pct-down { color: #1d4ed8; }
+    .pct-up { color: #dc2626; }
+    .pct-flat { color: #4b5563; }
     th .sort-ind { opacity: 0.7; font-weight: 600; }
 
     tbody tr.data-row { cursor: pointer; }
@@ -418,9 +430,6 @@
             <option value="tx-desc">최근 실거래가 높은순</option>
             <option value="high5y-desc">5년 최고가 높은순</option>
             <option value="high5y-asc">5년 최고가 낮은순</option>
-            <option value="target-asc">목표 가격 낮은순</option>
-            <option value="gapdiff-asc">목표가와 매물 최저가 차이 작은순</option>
-            <option value="gapdiff-desc">목표가와 매물 최저가 차이 큰순</option>
             <option value="drop-desc">최고가 대비 하락폭 큰순</option>
             <option value="year-desc">준공연도 최신순</option>
             <option value="year-asc">준공연도 오래된순</option>
@@ -498,9 +507,6 @@
                 <option value="tx-desc">최근 실거래가 높은순</option>
                 <option value="high5y-desc">5년 최고가 높은순</option>
                 <option value="high5y-asc">5년 최고가 낮은순</option>
-                <option value="target-asc">목표 가격 낮은순</option>
-                <option value="gapdiff-asc">목표가와 매물 최저가 차이 작은순</option>
-                <option value="gapdiff-desc">목표가와 매물 최저가 차이 큰순</option>
                 <option value="drop-desc">최고가 대비 하락폭 큰순</option>
                 <option value="year-desc">준공연도 최신순</option>
                 <option value="year-asc">준공연도 오래된순</option>
@@ -540,7 +546,6 @@
               <th class="sortable" data-sort="ask-asc">매물 호가</th>
               <th class="sortable" data-sort="tx-asc">최근 실거래가</th>
               <th class="sortable" data-sort="high5y-desc">5년 최고가 (2022~)</th>
-              <th class="sortable" data-sort="target-asc">목표 가격</th>
               <th>역세권·특징</th>
               <th>출처</th>
             </tr>
@@ -658,8 +663,6 @@
           if (key === "ask-asc" || key === "ask-desc") { av = a.ask_min; bv = b.ask_min; }
           else if (key === "tx-asc" || key === "tx-desc") { av = a.tx_price; bv = b.tx_price; }
           else if (key === "high5y-asc" || key === "high5y-desc") { av = a.high5y_eok; bv = b.high5y_eok; }
-          else if (key === "target-asc" || key === "target-desc") { av = targetPrice(a); bv = targetPrice(b); }
-          else if (key === "gapdiff-asc" || key === "gapdiff-desc") { av = targetAskDiff(a); bv = targetAskDiff(b); }
           else if (key === "drop-desc") {
             av = gapPct(a);
             bv = gapPct(b);
@@ -737,11 +740,19 @@
         return item.high5y_date + " · " + item.high5y_floor + " · 전용 " + item.high5y_area_m2 + "㎡";
       }
 
+      function pctClass(pct) {
+        var rounded = Math.round(pct * 10) / 10;
+        if (rounded > 0) return "pct-up";
+        if (rounded < 0) return "pct-down";
+        return "pct-flat";
+      }
+
       function high5yCell(item) {
+        var pct = gapPct(item);
         var gap = gapText(item);
         return '<span class="price">' + esc(item.high5y_text) + "</span>" +
           '<span class="sub">' + esc(high5yMeta(item)) + "</span>" +
-          (gap ? '<span class="sub">' + esc(gap) + "</span>" : "");
+          (gap ? '<span class="vs-high ' + pctClass(pct) + '">' + esc(gap) + "</span>" : "");
       }
 
       function signedPct(pct) {
@@ -763,43 +774,21 @@
         return item.tx_text;
       }
 
+      function vsHighHtml(price, high) {
+        if (price == null || high == null || !high) return "";
+        var pct = ((price - high) / high) * 100;
+        return '<span class="vs-high ' + pctClass(pct) + '">(5년 최고가 대비 ' + signedPct(pct) + ")</span>";
+      }
+
       function vsHighSub(price, high) {
-        var vs = vsHighText(price, high);
-        return vs ? '<span class="sub">' + esc(vs) + "</span>" : "";
+        var html = vsHighHtml(price, high);
+        return html ? '<span class="sub">' + html + "</span>" : "";
       }
 
-      function roundManwon(eok) {
-        return Math.round(eok * 10000) / 10000;
-      }
-
-      function targetPrice(item) {
-        if (item.high5y_eok == null) return null;
-        return roundManwon(item.high5y_eok * 0.7);
-      }
-
-      function targetAskDiff(item) {
-        var target = targetPrice(item);
-        if (target == null || item.ask_min == null) return null;
-        return Math.abs(item.ask_min - target);
-      }
-
-      function targetGapText(item) {
-        var target = targetPrice(item);
-        if (target == null || item.ask_min == null || !item.ask_min) return "미확인";
-        var gap = item.ask_min - target;
-        var pct = ((target - item.ask_min) / item.ask_min) * 100;
-        var amount = formatEok(Math.abs(gap));
-        if (gap > 0) return "매물 최저가보다 " + amount + " 낮음 (" + signedPct(pct) + ")";
-        if (gap < 0) return "매물 최저가보다 " + amount + " 높음 (" + signedPct(pct) + ")";
-        return "매물 최저가와 같음 (0.0%)";
-      }
-
-      function targetCell(item) {
-        var target = targetPrice(item);
-        if (target == null) return '<span class="price">미확인</span>';
-        return '<span class="price">' + esc(formatEok(target)) + "</span>" +
-          '<span class="sub">5년 최고가 -30%</span>' +
-          '<span class="sub">' + esc(targetGapText(item)) + "</span>";
+      function gapHtml(item) {
+        var pct = gapPct(item);
+        var gap = gapText(item);
+        return gap ? '<span class="vs-high ' + pctClass(pct) + '">' + esc(gap) + "</span>" : "";
       }
 
       function detailHtml(item) {
@@ -813,10 +802,9 @@
             "<div><dt>매물 출처</dt><dd>" + esc(item.ask_source) + (safeUrl(item.ask_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.ask_url)) + '" target="_blank" rel="noopener noreferrer">매물 페이지</a>' : "") + "</dd></div>" +
             "<div><dt>실거래 출처</dt><dd>" + esc(item.tx_source) + (safeUrl(item.tx_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.tx_url)) + '" target="_blank" rel="noopener noreferrer">실거래 페이지</a>' : "") + "</dd></div>" +
             "<div><dt>직전 중개거래</dt><dd>" + alt + "</dd></div>" +
-            "<div><dt>매물 최저 호가</dt><dd>" + esc(askRangeText(item)) + (vsHighText(item.ask_min, item.high5y_eok) ? " " + esc(vsHighText(item.ask_min, item.high5y_eok)) : "") + "</dd></div>" +
-            "<div><dt>최근 실거래가</dt><dd>" + esc(item.tx_text) + (vsHighText(item.tx_price, item.high5y_eok) ? " " + esc(vsHighText(item.tx_price, item.high5y_eok)) : "") + "</dd></div>" +
-            "<div><dt>5년 최고가</dt><dd>" + esc(item.high5y_text) + " · " + esc(high5yMeta(item)) + (gapText(item) ? " · " + esc(gapText(item)) : "") + "</dd></div>" +
-            "<div><dt>목표 가격</dt><dd>" + (targetPrice(item) == null ? "미확인" : esc(formatEok(targetPrice(item))) + " · 5년 최고가 -30% · " + esc(targetGapText(item))) + "</dd></div>" +
+            "<div><dt>매물 최저 호가</dt><dd>" + esc(askRangeText(item)) + (vsHighHtml(item.ask_min, item.high5y_eok) ? " " + vsHighHtml(item.ask_min, item.high5y_eok) : "") + "</dd></div>" +
+            "<div><dt>최근 실거래가</dt><dd>" + esc(item.tx_text) + (vsHighHtml(item.tx_price, item.high5y_eok) ? " " + vsHighHtml(item.tx_price, item.high5y_eok) : "") + "</dd></div>" +
+            "<div><dt>5년 최고가</dt><dd>" + esc(item.high5y_text) + " · " + esc(high5yMeta(item)) + (gapHtml(item) ? " · " + gapHtml(item) : "") + "</dd></div>" +
             "<div><dt>5년 최고가 비고</dt><dd>" + esc(item.high5y_note || "없음") + "</dd></div>" +
             "<div><dt>5년 최고가 출처</dt><dd>" + esc(item.high5y_source) + (safeUrl(item.high5y_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.high5y_url)) + '" target="_blank" rel="noopener noreferrer">5년 최고가 페이지</a>' : "") + "</dd></div>" +
             "<div><dt>확인일</dt><dd>" + esc(item.checked_at) + "</dd></div>" +
@@ -922,12 +910,11 @@
               (alt ? '<span class="sub" title="' + esc(alt) + '">' + esc(alt) + "</span>" : "") +
             "</td>" +
             "<td>" + high5yCell(item) + "</td>" +
-            "<td>" + targetCell(item) + "</td>" +
             "<td>" + esc(item.features) + "</td>" +
             "<td>" + linkList(item.url) + '<div><button type="button" class="detail-btn" data-id="' + esc(id) + '">' + (open ? "접기" : "상세") + "</button></div></td>" +
           "</tr>";
           if (open) {
-            row += '<tr class="detail-row"><td colspan="10">' + detailHtml(item) + "</td></tr>";
+            row += '<tr class="detail-row"><td colspan="9">' + detailHtml(item) + "</td></tr>";
           }
           return row;
         }).join("");
@@ -945,7 +932,6 @@
               "<dt>매물 호가</dt><dd>" + esc(askRangeText(item)) + vsHighSub(item.ask_min, item.high5y_eok) + '<span class="sub">' + esc(item.ask_source) + "</span></dd>" +
               "<dt>실거래</dt><dd>" + esc(item.tx_text) + txBadges(item) + vsHighSub(item.tx_price, item.high5y_eok) + '<span class="sub">' + esc(item.tx_date) + " · " + esc(item.tx_floor) + " · " + esc(item.tx_deal) + "</span>" + (alt ? '<span class="sub">' + esc(alt) + "</span>" : "") + "</dd>" +
               "<dt>5년 최고가</dt><dd>" + high5yCell(item) + "</dd>" +
-              "<dt>목표 가격</dt><dd>" + targetCell(item) + "</dd>" +
               "<dt>특징</dt><dd>" + esc(item.features) + "</dd>" +
               "<dt>출처</dt><dd>" + linkList(item.url) + "</dd>" +
             "</dl>" +
@@ -970,7 +956,6 @@
         html += "<li>" + esc(notes.특징_주의) + "</li>";
         html += "<li>" + esc(notes.평형_주의) + "</li>";
         html += "<li>5년 최고가는 아파트미(국토부 실거래) 2022-01-01~2026-12-29 중개거래 기준, 해제 거래 제외, 기존 표와 같은 전용면적 타입 기준(다른 타입 최고가는 상세 비고 참고); 힐스테이트마포더퍼스트(2026 준공)·올림픽파크포레온(2024 입주)은 거래 기간이 짧음.</li>";
-        html += "<li>목표 가격 = 5년 최고가(동일 전용 타입, 중개거래) × 70%. 현재 매물 최저 호가와의 차이는 참고용입니다.</li>";
         html += "</ul>";
         html += "<h3>주요 주의</h3><ul class=\"notes\">";
         html += "<li>최고 호가 미확인 단지 " + unknownMax.length + "곳: " + esc(unknownMax.join(", ")) + "</li>";
@@ -1125,7 +1110,6 @@
         if (next === "ask-asc" && state.sort === "ask-asc") next = "ask-desc";
         else if (next === "tx-asc" && state.sort === "tx-asc") next = "tx-desc";
         else if (next === "high5y-desc" && state.sort === "high5y-desc") next = "high5y-asc";
-        else if (next === "target-asc" && state.sort === "target-asc") next = "target-desc";
         else if (next === "year-desc" && state.sort === "year-desc") next = "year-asc";
         else if (next === "name-asc" && state.sort === "name-asc") next = "hh-desc";
         state.sort = next;
