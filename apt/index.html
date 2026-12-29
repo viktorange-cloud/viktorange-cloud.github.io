@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta http-equiv="Cache-Control" content="no-cache">
   <meta name="description" content="서울 마포구·용산구·성동구·강동구 30평대 아파트 매매 가격대 비교. 2026-12-29 기준.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f4e79'/><text x='16' y='22' text-anchor='middle' font-size='15' fill='white'>A</text></svg>">
   <title>서울 4개구 30평대 아파트 가격대 비교</title>
@@ -728,14 +729,6 @@
         return ((item.ask_min - item.high5y_eok) / item.high5y_eok) * 100;
       }
 
-      function gapText(item) {
-        var pct = gapPct(item);
-        if (pct == null) return "";
-        var rounded = Math.round(pct * 10) / 10;
-        var sign = rounded > 0 ? "+" : "";
-        return "최고가 대비 " + sign + rounded.toFixed(1) + "%";
-      }
-
       function high5yMeta(item) {
         return item.high5y_date + " · " + item.high5y_floor + " · 전용 " + item.high5y_area_m2 + "㎡";
       }
@@ -748,11 +741,8 @@
       }
 
       function high5yCell(item) {
-        var pct = gapPct(item);
-        var gap = gapText(item);
         return '<span class="price">' + esc(item.high5y_text) + "</span>" +
-          '<span class="sub">' + esc(high5yMeta(item)) + "</span>" +
-          (gap ? '<span class="vs-high ' + pctClass(pct) + '">' + esc(gap) + "</span>" : "");
+          '<span class="sub">' + esc(high5yMeta(item)) + "</span>";
       }
 
       function signedPct(pct) {
@@ -785,12 +775,6 @@
         return html ? '<span class="sub">' + html + "</span>" : "";
       }
 
-      function gapHtml(item) {
-        var pct = gapPct(item);
-        var gap = gapText(item);
-        return gap ? '<span class="vs-high ' + pctClass(pct) + '">' + esc(gap) + "</span>" : "";
-      }
-
       function detailHtml(item) {
         var alt = item.tx_broker_alt
           ? esc(item.tx_broker_alt.표기 + " · " + item.tx_broker_alt.계약일 + " · " + item.tx_broker_alt.층 + " · 전용 " + item.tx_broker_alt["전용_㎡"] + "㎡ · " + item.tx_broker_alt.거래방식)
@@ -804,7 +788,7 @@
             "<div><dt>직전 중개거래</dt><dd>" + alt + "</dd></div>" +
             "<div><dt>매물 최저 호가</dt><dd>" + esc(askRangeText(item)) + (vsHighHtml(item.ask_min, item.high5y_eok) ? " " + vsHighHtml(item.ask_min, item.high5y_eok) : "") + "</dd></div>" +
             "<div><dt>최근 실거래가</dt><dd>" + esc(item.tx_text) + (vsHighHtml(item.tx_price, item.high5y_eok) ? " " + vsHighHtml(item.tx_price, item.high5y_eok) : "") + "</dd></div>" +
-            "<div><dt>5년 최고가</dt><dd>" + esc(item.high5y_text) + " · " + esc(high5yMeta(item)) + (gapHtml(item) ? " · " + gapHtml(item) : "") + "</dd></div>" +
+            "<div><dt>5년 최고가</dt><dd>" + esc(item.high5y_text) + " · " + esc(high5yMeta(item)) + "</dd></div>" +
             "<div><dt>5년 최고가 비고</dt><dd>" + esc(item.high5y_note || "없음") + "</dd></div>" +
             "<div><dt>5년 최고가 출처</dt><dd>" + esc(item.high5y_source) + (safeUrl(item.high5y_url) ? ' · <a class="ext" href="' + esc(safeUrl(item.high5y_url)) + '" target="_blank" rel="noopener noreferrer">5년 최고가 페이지</a>' : "") + "</dd></div>" +
             "<div><dt>확인일</dt><dd>" + esc(item.checked_at) + "</dd></div>" +
