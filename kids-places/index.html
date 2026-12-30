@@ -15,21 +15,22 @@ a{color:#7cc4ff}.cat{color:#aaa;font-size:12px}.note{font-size:13px;color:#ccc}
 </style></head><body>
 <h1>피크닉 장소 추천</h1>
 <p class="sub" id="sub">불러오는 중…</p>
-<div class="bar" id="g"></div><div class="bar" id="s"></div><div class="bar" id="w"></div>
+<div class="bar" id="k"></div><div class="bar" id="g"></div><div class="bar" id="s"></div><div class="bar" id="w"></div>
 <table><thead><tr><th>장소</th><th>소요</th><th>실내/야외</th><th>이번 주 영업</th><th>비용</th><th>예약</th><th>주차</th><th>메모</th></tr></thead><tbody id="tb"></tbody></table>
 <script>
 const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-let ALL=[],st={g:"all",s:"all",w:"all"};
+let ALL=[],st={k:"all",g:"all",s:"all",w:"all"};
 function bar(id,key,opts){const el=document.getElementById(id);el.innerHTML="";opts.forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;if(st[key]===v)b.className="on";b.onclick=()=>{st[key]=v;render()};el.appendChild(b)})}
 function cls(v){return v==="영업"?"o":v==="휴무"?"x":"q"}
 function render(){
  const P=ALL.filter(p=>!p.until||p.until>=today);
- const L=P.filter(p=>(st.g==="all"||(st.g==="lim"?!!p.until:!p.until))&&(st.s==="all"||(st.s==="in"?p.space.includes("실내"):p.space.includes("야외")))&&(st.w==="all"||!Object.values(p.days||{}).includes("휴무")));
+ const L=P.filter(p=>(st.k==="all"||p.group===st.k)&&(st.g==="all"||(st.g==="lim"?!!p.until:!p.until))&&(st.s==="all"||(st.s==="in"?p.space.includes("실내"):p.space.includes("야외")))&&(st.w==="all"||!Object.values(p.days||{}).includes("휴무")));
  const c=f=>P.filter(f).length;
+ bar("k","k",[["all","분류 전체"],["아이 놀이",`아이 놀이 ${c(p=>p.group==="아이 놀이")}`],["아버님 방문",`아버님 방문 ${c(p=>p.group==="아버님 방문")}`]]);
  bar("g","g",[["all",`전체 ${P.length}`],["base",`상시 ${c(p=>!p.until)}`],["lim",`기간 한정 ${c(p=>!!p.until)}`]]);
  bar("s","s",[["all","실내·야외 전체"],["in",`실내 ${c(p=>p.space.includes("실내"))}`],["out",`야외 ${c(p=>p.space.includes("야외"))}`]]);
  bar("w","w",[["all","휴무 상관없이"],["open","이번 주 휴무 없는 곳만"]]);
- document.getElementById("tb").innerHTML=L.map(p=>`<tr><td><a href="${p.naver_url}" target="_blank">${p.name}</a>${p.naver_is_search?' <span class="cat">(검색 링크)</span>':''}<br><span class="cat">${p.area}</span>${p.until?`<br><span class="lim">~${p.until.slice(5).replace("-","/")}까지</span>`:''}</td><td>${p.minutes}분</td><td>${p.space}</td><td>${Object.entries(p.days||{}).map(([d,v])=>`<span class="d ${cls(v)}">${d}</span>`).join("")}${p.closure_note?`<div class="note">${p.closure_note}</div>`:''}</td><td>${p.fee}</td><td>${p.reserve}</td><td>${p.parking}</td><td class="note">${p.hours?p.hours+'<br>':''}${p.note||''}</td></tr>`).join("")||'<tr><td colspan="8">조건에 맞는 장소가 없어요.</td></tr>';
+ document.getElementById("tb").innerHTML=L.map(p=>`<tr><td><a href="${p.naver_url}" target="_blank">${p.name}</a>${p.naver_is_search?' <span class="cat">(검색 링크)</span>':''}<br><span class="cat">${p.area}${p.group?" · "+p.group:""}</span>${p.until?`<br><span class="lim">~${p.until.slice(5).replace("-","/")}까지</span>`:''}</td><td>${p.minutes}분</td><td>${p.space}</td><td>${Object.entries(p.days||{}).map(([d,v])=>`<span class="d ${cls(v)}">${d}</span>`).join("")}${p.closure_note?`<div class="note">${p.closure_note}</div>`:''}</td><td>${p.fee}</td><td>${p.reserve}</td><td>${p.parking}</td><td class="note">${p.hours?p.hours+'<br>':''}${p.note||''}</td></tr>`).join("")||'<tr><td colspan="8">조건에 맞는 장소가 없어요.</td></tr>';
 }
 fetch("places.json?"+Date.now()).then(r=>r.json()).then(d=>{ALL=d.places;document.getElementById("sub").textContent=`문래동 기준 차로 가는 시간 · 끝난 행사는 자동으로 숨겨져요 · 영업 확인 ${d.checked} · 초록 영업 / 빨강 휴무 / 노랑 확인 못 함`;render()}).catch(()=>{document.getElementById("sub").textContent="목록을 불러오지 못했어요. 새로고침해 주세요."});
 </script>
